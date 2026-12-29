@@ -15,7 +15,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os:
+          - windows-latest
+          - ubuntu-latest
+          # - macos-latest  # macOS hosted runners unavailable
     env:
       HYPOTHESIS_PROFILE: ci
     steps:
@@ -111,7 +114,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os:
+          - windows-latest
+          - ubuntu-latest
+          # - macos-latest  # macOS hosted runners unavailable
     steps:
       - uses: actions/checkout@v7
 
@@ -174,8 +180,9 @@ jobs:
           for sha_file in sorted(Path("artifacts").glob("pkg-*/SublimeDiffEditor.sublime-package.sha256")):
               digests[sha_file.parent.name] = sha_file.read_text(encoding="utf-8").strip()
           print("Cross-OS digests:", digests)
-          assert len(digests) == 3, f"Expected 3 OS digests, got {len(digests)}: {digests}"
+          # Change expected count back to 3 when macos-latest is re-enabled.
+          assert len(digests) == 2, f"Expected 2 OS digests, got {len(digests)}: {digests}"
           unique = set(digests.values())
           assert len(unique) == 1, f"Non-reproducible builds detected: {digests}"
-          print("PASS: Identical SHA-256 across Windows, Linux, and macOS:", next(iter(unique)))
+          print("PASS: Identical SHA-256 across Windows and Linux:", next(iter(unique)))
           PY
