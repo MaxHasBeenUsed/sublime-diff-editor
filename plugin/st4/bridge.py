@@ -489,8 +489,12 @@ def refresh_saved_snapshot(handle: DiffSessionHandle) -> bool:
     return True
 
 
-def prompt_dirty_proxy_on_close(handle: DiffSessionHandle, side: str) -> str:
-    """Prompt Write Back / Discard / Cancel when closing a dirty Bridge Proxy."""
+def prompt_dirty_proxy_on_close(
+    handle: DiffSessionHandle,
+    side: str,
+    can_cancel: bool = True,
+) -> str:
+    """Prompt Write Back / Discard (/ Cancel) when closing a dirty Bridge Proxy."""
     proxy = handle.proxy_for_side(side)
     if proxy is None:
         return "clean"
@@ -499,6 +503,27 @@ def prompt_dirty_proxy_on_close(handle: DiffSessionHandle, side: str) -> str:
         return "clean"
 
     label = _display_name(proxy, proxy_view)
+    if not can_cancel:
+        if proxy.orphaned and not proxy.origin_file_name:
+            if sublime.ok_cancel_dialog(
+                f"Origin view for '{label}' is closed and this proxy has unsaved edits.\n\n"
+                "Save As before closing?",
+                "Save As...",
+            ):
+                _handle_orphaned_untitled_save(proxy_view, proxy)
+                return "save_as"
+            return "discard"
+
+        if sublime.ok_cancel_dialog(
+            f"Write unsaved diff edits back to '{label}' before closing?",
+            "Write Back",
+        ):
+            result = commit_proxy_to_origin(handle, side)
+            if result in ("cancelled", "read_only"):
+                return "discard"
+            return "written_back"
+        return "discard"
+
     if proxy.orphaned and not proxy.origin_file_name:
         choice = sublime.yes_no_cancel_dialog(
             f"Origin view for '{label}' is closed and this proxy has unsaved edits.\n\n"

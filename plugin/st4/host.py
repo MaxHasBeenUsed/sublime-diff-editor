@@ -581,13 +581,42 @@ def swap_panes(handle: DiffSessionHandle, registry: Optional[SessionRegistry] = 
     handle.controller.schedule_diff(immediate=True)
 
 
-def _teardown_session(handle: DiffSessionHandle, registry: SessionRegistry) -> None:
+def _is_window_open(window: sublime.Window) -> bool:
+    if not window.is_valid():
+        return False
+    target_id = int(window.id())
+    return any(w.is_valid() and int(w.id()) == target_id for w in sublime.windows())
+
+
+def _defer_close_window(window: sublime.Window) -> None:
+    if not window.is_valid():
+        return
+    epoch = get_unload_epoch()
+    target_id = int(window.id())
+
+    def _do_close() -> None:
+        if get_unload_epoch() != epoch:
+            return
+        if _is_window_open(window) and int(window.id()) == target_id:
+            window.run_command("close_window")
+
+    sublime.set_timeout(_do_close, 0)
+
+
+def _begin_teardown_session(handle: DiffSessionHandle, registry: SessionRegistry) -> None:
     if handle.is_closing:
         return
     handle.is_closing = True
     handle.scroll_sync.stop()
-    handle.controller.close(reason="closed")
+    handle.controller.begin_closing()
     registry.unregister(handle.session_id)
+
+
+def _teardown_session(handle: DiffSessionHandle, registry: SessionRegistry) -> None:
+    if handle.is_closing:
+        return
+    _begin_teardown_session(handle, registry)
+    handle.controller.close(reason="closed")
 
 
 def close_diff_session(
@@ -602,15 +631,37 @@ def close_diff_session(
 
     if prompt_dirty:
         for side in ("left", "right"):
-            outcome = prompt_dirty_proxy_on_close(handle, side)
+            outcome = prompt_dirty_proxy_on_close(handle, side, can_cancel=True)
             if outcome == "cancelled":
                 return False
 
     window = handle.window
     _teardown_session(handle, reg)
-    if window.is_valid():
-        window.run_command("close_window")
+    _defer_close_window(window)
     return True
+
+
+def handle_window_close(
+    handle: DiffSessionHandle,
+    registry: Optional[SessionRegistry] = None,
+) -> None:
+    """Teardown a Diff Session when ST4 starts closing its dedicated window."""
+    reg = registry if registry is not None else get_registry()
+    if handle.is_closing:
+        return
+
+    for side in ("left", "right"):
+        prompt_dirty_proxy_on_close(handle, side, can_cancel=False)
+
+    _begin_teardown_session(handle, reg)
+    epoch = get_unload_epoch()
+
+    def _finish_close() -> None:
+        if get_unload_epoch() != epoch:
+            return
+        handle.controller.close(reason="window_closed")
+
+    sublime.set_timeout(_finish_close, 0)
 
 
 def handle_single_pane_close(
@@ -627,30 +678,45 @@ def handle_single_pane_close(
     if closing_side is None:
         return
     remaining_side = "right" if closing_side == "left" else "left"
+    remaining_view = handle.view_for_side(remaining_side)
     remaining_kind = handle.source_kind_for_side(remaining_side)
     remaining_proxy = handle.proxy_for_side(remaining_side)
-    remaining_dirty = bool(remaining_proxy is not None and remaining_proxy.local_dirty)
-
-    action = decide_single_pane_close(
-        remaining_source_kind=remaining_kind,
-        remaining_is_dirty_proxy=remaining_dirty,
-    )
-
-    keep_remaining_open = action == "collapse_to_single"
-    if action == "prompt_dirty_proxy_and_close":
-        outcome = prompt_dirty_proxy_on_close(handle, remaining_side)
-        if outcome == "cancelled":
-            keep_remaining_open = True
-
     window = handle.window
-    _teardown_session(handle, reg)
-    if not window.is_valid():
-        return
+    epoch = get_unload_epoch()
 
-    if keep_remaining_open:
-        window.set_layout(SINGLE_COLUMN_LAYOUT)
-    else:
-        window.run_command("close_window")
+    _begin_teardown_session(handle, reg)
+
+    def _finalize() -> None:
+        if (
+            get_unload_epoch() != epoch
+            or not _is_window_open(window)
+            or not remaining_view.is_valid()
+        ):
+            handle.controller.close(reason="window_closed")
+            return
+
+        remaining_dirty = bool(remaining_proxy is not None and remaining_proxy.local_dirty)
+        action = decide_single_pane_close(
+            remaining_source_kind=remaining_kind,
+            remaining_is_dirty_proxy=remaining_dirty,
+        )
+
+        keep_remaining_open = action == "collapse_to_single"
+        if action == "prompt_dirty_proxy_and_close":
+            outcome = prompt_dirty_proxy_on_close(handle, remaining_side, can_cancel=True)
+            if outcome == "cancelled":
+                keep_remaining_open = True
+
+        handle.controller.close(reason="peer_closed")
+        if not _is_window_open(window):
+            return
+
+        if keep_remaining_open:
+            window.set_layout(SINGLE_COLUMN_LAYOUT)
+        else:
+            window.run_command("close_window")
+
+    sublime.set_timeout(_finalize, 0)
 
 
 def should_block_close_last_workspace_window(
@@ -830,6 +896,7 @@ __all__ = [
     "create_diff_session",
     "handle_binary_comparison",
     "handle_single_pane_close",
+    "handle_window_close",
     "inherit_project_folders",
     "open_file_in_group",
     "rehydrate_sessions",

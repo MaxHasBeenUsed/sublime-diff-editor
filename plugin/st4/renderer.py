@@ -1237,16 +1237,11 @@ class ST4Renderer(RendererPort):
 
     def clear(self) -> None:
         """Remove all regions, phantoms, status keys, and plugin-owned folds."""
-        try:
-            self._ps_left_gaps.update([])
-        except Exception:
-            pass
-        try:
-            self._ps_right_gaps.update([])
-        except Exception:
-            pass
-
         if self._left.is_valid():
+            try:
+                self._ps_left_gaps.update([])
+            except Exception:
+                pass
             for key in ALL_REGION_KEYS:
                 self._left.erase_regions(key)
             self._left.erase_status(STATUS_KEY)
@@ -1256,6 +1251,10 @@ class ST4Renderer(RendererPort):
                     self._left.unfold(reg)
 
         if self._right.is_valid():
+            try:
+                self._ps_right_gaps.update([])
+            except Exception:
+                pass
             for key in ALL_REGION_KEYS:
                 self._right.erase_regions(key)
             self._right.erase_status(STATUS_KEY)

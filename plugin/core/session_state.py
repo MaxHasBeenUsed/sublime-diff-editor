@@ -1177,15 +1177,22 @@ class SessionController:
         if self.lifecycle_state == SessionLifecycleState.ACTIVE:
             self.schedule_diff(immediate=True)
 
-    def close(self, reason: str = "") -> None:
-        """Transition CLOSING -> CLOSED, cancelling work and clearing UI state."""
-        _ = reason
-        if self.lifecycle_state == SessionLifecycleState.CLOSED:
+    def begin_closing(self) -> None:
+        """Transition to CLOSING and cancel timers/workers without touching views."""
+        if self.lifecycle_state in (SessionLifecycleState.CLOSING, SessionLifecycleState.CLOSED):
             return
         self.lifecycle_state = SessionLifecycleState.CLOSING
         self._cancel_debounce_timer()
         self._cancel_in_flight()
         self.worker.cancel_session(self.session_id)
+        self.pipeline_state = DiffPipelineState.IDLE
+
+    def close(self, reason: str = "") -> None:
+        """Transition CLOSING -> CLOSED, cancelling work and clearing UI state."""
+        _ = reason
+        if self.lifecycle_state == SessionLifecycleState.CLOSED:
+            return
+        self.begin_closing()
         self.renderer.clear()
         self.status_cache_left.reset()
         self.status_cache_right.reset()

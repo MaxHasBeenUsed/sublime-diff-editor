@@ -22,6 +22,7 @@ from .host import (
     check_post_open_view_supported,
     close_diff_session,
     handle_single_pane_close,
+    handle_window_close,
     should_block_close_last_workspace_window,
 )
 from .registry import DiffSessionHandle, get_registry, get_unload_epoch
@@ -480,6 +481,15 @@ class SublimeDiffEditorEventListener(sublime_plugin.EventListener):
         command_name: str,
         args: Optional[Dict[str, Any]],
     ) -> Optional[Tuple[str, Optional[Dict[str, Any]]]]:
+        if command_name == "close_window":
+            handle = get_registry().get_by_window(int(window.id()))
+            if handle is not None and not handle.is_closing:
+                has_dirty_proxy = (
+                    handle.left_proxy is not None and handle.left_proxy.local_dirty
+                ) or (handle.right_proxy is not None and handle.right_proxy.local_dirty)
+                if has_dirty_proxy:
+                    return ("sublime_diff_editor_close_session", {})
+            return None
         if command_name not in _SAVE_COMMANDS:
             return None
         reg = get_registry()
@@ -507,6 +517,10 @@ class SublimeDiffEditorEventListener(sublime_plugin.EventListener):
 
     def on_pre_close_window(self, window: sublime.Window) -> None:
         reg = get_registry()
+        handle = reg.get_by_window(int(window.id()))
+        if handle is not None and not handle.is_closing:
+            handle_window_close(handle, registry=reg)
+            return
         if not should_block_close_last_workspace_window(int(window.id()), registry=reg):
             return
         should_close_diffs = sublime.ok_cancel_dialog(
