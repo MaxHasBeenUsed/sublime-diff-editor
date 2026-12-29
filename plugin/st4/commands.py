@@ -771,6 +771,47 @@ def _has_active_session(window: sublime.Window) -> bool:
     return _active_session(window) is not None
 
 
+def _active_session_for_view(view: sublime.View) -> Optional[DiffSessionHandle]:
+    handle = get_registry().get_by_view(int(view.id()))
+    if handle is None or handle.is_closing or not handle.is_valid():
+        return None
+    return handle
+
+
+def _has_active_session_for_view(view: sublime.View) -> bool:
+    return _active_session_for_view(view) is not None
+
+
+def _has_moved_blocks(window: sublime.Window) -> bool:
+    handle = _active_session(window)
+    if handle is None:
+        return False
+    diff = handle.controller.last_diff_result
+    return bool(diff is not None and diff.moved_blocks)
+
+
+def _has_moved_blocks_for_view(view: sublime.View) -> bool:
+    handle = _active_session_for_view(view)
+    if handle is None:
+        return False
+    diff = handle.controller.last_diff_result
+    return bool(diff is not None and diff.moved_blocks)
+
+
+def _has_active_folds(window: sublime.Window) -> bool:
+    handle = _active_session(window)
+    if handle is None:
+        return False
+    return bool(handle.renderer.active_folds)
+
+
+def _has_active_folds_for_view(view: sublime.View) -> bool:
+    handle = _active_session_for_view(view)
+    if handle is None:
+        return False
+    return bool(handle.renderer.active_folds)
+
+
 # ---------------------------------------------------------------------------
 # Entry-point and session commands (1–10)
 # ---------------------------------------------------------------------------
@@ -884,6 +925,9 @@ class SublimeDiffEditorCompareWithSavedCommand(sublime_plugin.WindowCommand):
         fpath = target.file_name()
         return bool(fpath and os.path.isfile(fpath))
 
+    def is_visible(self, group: int = -1, index: int = -1) -> bool:
+        return self.is_enabled(group=group, index=index)
+
 
 class SublimeDiffEditorSelectForCompareCommand(sublime_plugin.WindowCommand):
     """Stage a file or open view as the Left Staged Comparison Source."""
@@ -980,6 +1024,8 @@ class SublimeDiffEditorCompareWithSelectedCommand(sublime_plugin.WindowCommand):
         group: int = -1,
         index: int = -1,
     ) -> bool:
+        if get_registry().get_staged() is None:
+            return False
         if files is not None:
             return len(files) == 1
         return True
@@ -993,6 +1039,9 @@ class SublimeDiffEditorClearStagedCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return get_registry().get_staged() is not None
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 class SublimeDiffEditorCompareSelectionsCommand(sublime_plugin.TextCommand):
@@ -1034,16 +1083,22 @@ class SublimeDiffEditorCompareSelectionsCommand(sublime_plugin.TextCommand):
         )
         _open_session(self.view.window(), left_spec, right_spec)
 
+    def is_enabled(self) -> bool:
+        return sum(1 for r in self.view.sel() if not r.empty()) >= 2
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorMarkSelectionCommand(sublime_plugin.TextCommand):
     """Stage the active text selection as a Staged Comparison Source."""
 
     def run(self, edit: sublime.Edit) -> None:
         sel = self.view.sel()
-        if len(sel) == 0 or sel[0].empty():
+        reg = next((r for r in sel if not r.empty()), None)
+        if reg is None:
             sublime.status_message("Select text to mark for compare.")
             return
-        reg = sel[0]
         row = int(self.view.rowcol(reg.begin())[0]) + 1
         name = _view_label(self.view)
         win = self.view.window()
@@ -1060,6 +1115,12 @@ class SublimeDiffEditorMarkSelectionCommand(sublime_plugin.TextCommand):
         )
         _set_staged(staged, self.view)
 
+    def is_enabled(self) -> bool:
+        return any(not r.empty() for r in self.view.sel())
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorSwapPanesCommand(sublime_plugin.WindowCommand):
     """Exchange Left and Right Panes without losing edits."""
@@ -1072,6 +1133,9 @@ class SublimeDiffEditorSwapPanesCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorCloseSessionCommand(sublime_plugin.WindowCommand):
     """Close the active Diff Session cleanly."""
@@ -1083,6 +1147,9 @@ class SublimeDiffEditorCloseSessionCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 # ---------------------------------------------------------------------------
@@ -1099,6 +1166,9 @@ class SublimeDiffEditorNextHunkCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorPrevHunkCommand(sublime_plugin.WindowCommand):
     """Jump to the previous Hunk or Moved Block stop."""
@@ -1108,6 +1178,9 @@ class SublimeDiffEditorPrevHunkCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 class SublimeDiffEditorFirstHunkCommand(sublime_plugin.WindowCommand):
@@ -1119,6 +1192,9 @@ class SublimeDiffEditorFirstHunkCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorLastHunkCommand(sublime_plugin.WindowCommand):
     """Jump to the last Hunk or Moved Block stop."""
@@ -1128,6 +1204,9 @@ class SublimeDiffEditorLastHunkCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 class SublimeDiffEditorJumpToHunkCommand(sublime_plugin.WindowCommand):
@@ -1163,6 +1242,9 @@ class SublimeDiffEditorJumpToHunkCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorJumpMovedCounterpartCommand(sublime_plugin.WindowCommand):
     """Bounce focus to the corresponding line of the active Moved Block counterpart."""
@@ -1190,6 +1272,9 @@ class SublimeDiffEditorJumpMovedCounterpartCommand(sublime_plugin.WindowCommand)
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return _has_moved_blocks(self.window)
+
 
 class SublimeDiffEditorShowMovedChangesCommand(sublime_plugin.TextCommand):
     """Open the on-demand inner-diff popup for the Moved Block under the caret."""
@@ -1213,7 +1298,10 @@ class SublimeDiffEditorShowMovedChangesCommand(sublime_plugin.TextCommand):
         handle.renderer.show_moved_block_popup(self.view, mb.move_id, side)
 
     def is_enabled(self) -> bool:
-        return get_registry().get_by_view(int(self.view.id())) is not None
+        return _has_active_session_for_view(self.view)
+
+    def is_visible(self) -> bool:
+        return _has_moved_blocks_for_view(self.view)
 
 
 # ---------------------------------------------------------------------------
@@ -1230,6 +1318,9 @@ class SublimeDiffEditorCopyHunkRightCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "right")
 
+    def is_visible(self) -> bool:
+        return _has_active_session(self.window)
+
 
 class SublimeDiffEditorCopyHunkLeftCommand(sublime_plugin.WindowCommand):
     """Copy the active (or selected) Hunk(s) from Right Pane to Left Pane."""
@@ -1239,6 +1330,9 @@ class SublimeDiffEditorCopyHunkLeftCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "left")
+
+    def is_visible(self) -> bool:
+        return _has_active_session(self.window)
 
 
 class SublimeDiffEditorRevertHunkCommand(sublime_plugin.WindowCommand):
@@ -1255,6 +1349,9 @@ class SublimeDiffEditorRevertHunkCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _is_active_pane_writable(self.window)
 
+    def is_visible(self) -> bool:
+        return _has_active_session(self.window)
+
 
 class SublimeDiffEditorCopyAllRightCommand(sublime_plugin.WindowCommand):
     """Replace the entire Right Pane content with the Left Pane."""
@@ -1264,6 +1361,9 @@ class SublimeDiffEditorCopyAllRightCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "right")
+
+    def is_visible(self) -> bool:
+        return _has_active_session(self.window)
 
 
 class SublimeDiffEditorCopyAllLeftCommand(sublime_plugin.WindowCommand):
@@ -1275,6 +1375,9 @@ class SublimeDiffEditorCopyAllLeftCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "left")
 
+    def is_visible(self) -> bool:
+        return _has_active_session(self.window)
+
 
 class SublimeDiffEditorCopyInnerChangesRightCommand(sublime_plugin.WindowCommand):
     """Sync inner edits/indentation of the active Moved Block to the Right Pane."""
@@ -1284,6 +1387,9 @@ class SublimeDiffEditorCopyInnerChangesRightCommand(sublime_plugin.WindowCommand
 
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "right")
+
+    def is_visible(self) -> bool:
+        return _has_moved_blocks(self.window)
 
 
 class SublimeDiffEditorCopyInnerChangesLeftCommand(sublime_plugin.WindowCommand):
@@ -1295,6 +1401,9 @@ class SublimeDiffEditorCopyInnerChangesLeftCommand(sublime_plugin.WindowCommand)
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "left")
 
+    def is_visible(self) -> bool:
+        return _has_moved_blocks(self.window)
+
 
 class SublimeDiffEditorApplyMoveLeftCommand(sublime_plugin.WindowCommand):
     """Relocate the active Moved Block on the Left Pane in one atomic transaction."""
@@ -1304,6 +1413,9 @@ class SublimeDiffEditorApplyMoveLeftCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "left")
+
+    def is_visible(self) -> bool:
+        return _has_moved_blocks(self.window)
 
 
 class SublimeDiffEditorRevertMoveRightCommand(sublime_plugin.WindowCommand):
@@ -1315,6 +1427,9 @@ class SublimeDiffEditorRevertMoveRightCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "right")
 
+    def is_visible(self) -> bool:
+        return _has_moved_blocks(self.window)
+
 
 class SublimeDiffEditorCopyLineEndingsRightCommand(sublime_plugin.WindowCommand):
     """Copy the Left Pane's line endings setting to the Right Pane."""
@@ -1325,6 +1440,9 @@ class SublimeDiffEditorCopyLineEndingsRightCommand(sublime_plugin.WindowCommand)
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "right")
 
+    def is_visible(self) -> bool:
+        return _has_active_session(self.window)
+
 
 class SublimeDiffEditorCopyLineEndingsLeftCommand(sublime_plugin.WindowCommand):
     """Copy the Right Pane's line endings setting to the Left Pane."""
@@ -1334,6 +1452,9 @@ class SublimeDiffEditorCopyLineEndingsLeftCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _is_target_writable(self.window, "left")
+
+    def is_visible(self) -> bool:
+        return _has_active_session(self.window)
 
 
 # ---------------------------------------------------------------------------
@@ -1350,6 +1471,9 @@ class SublimeDiffEditorToggleIgnoreWhitespaceCommand(sublime_plugin.WindowComman
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorToggleIgnoreBlankLinesCommand(sublime_plugin.WindowCommand):
     """Toggle ignore_blank_lines for the active Diff Session."""
@@ -1359,6 +1483,9 @@ class SublimeDiffEditorToggleIgnoreBlankLinesCommand(sublime_plugin.WindowComman
 
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 class SublimeDiffEditorToggleIgnoreLineEndingsCommand(sublime_plugin.WindowCommand):
@@ -1370,6 +1497,9 @@ class SublimeDiffEditorToggleIgnoreLineEndingsCommand(sublime_plugin.WindowComma
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorToggleShowMovesCommand(sublime_plugin.WindowCommand):
     """Toggle Moved Block detection for the active Diff Session."""
@@ -1380,6 +1510,9 @@ class SublimeDiffEditorToggleShowMovesCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorToggleHorizontalSyncCommand(sublime_plugin.WindowCommand):
     """Toggle horizontal scroll synchronization for the active Diff Session."""
@@ -1389,6 +1522,9 @@ class SublimeDiffEditorToggleHorizontalSyncCommand(sublime_plugin.WindowCommand)
 
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 class SublimeDiffEditorToggleCollapseUnchangedCommand(sublime_plugin.WindowCommand):
@@ -1405,6 +1541,9 @@ class SublimeDiffEditorToggleCollapseUnchangedCommand(sublime_plugin.WindowComma
 
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 # ---------------------------------------------------------------------------
@@ -1426,7 +1565,10 @@ class SublimeDiffEditorExpandFoldAtCursorCommand(sublime_plugin.TextCommand):
         _apply_fold_action(handle, fold, "expand")
 
     def is_enabled(self) -> bool:
-        return get_registry().get_by_view(int(self.view.id())) is not None
+        return _has_active_session_for_view(self.view)
+
+    def is_visible(self) -> bool:
+        return _has_active_folds_for_view(self.view)
 
 
 class SublimeDiffEditorExpandFoldAboveCommand(sublime_plugin.TextCommand):
@@ -1443,7 +1585,10 @@ class SublimeDiffEditorExpandFoldAboveCommand(sublime_plugin.TextCommand):
         _apply_fold_action(handle, fold, "above")
 
     def is_enabled(self) -> bool:
-        return get_registry().get_by_view(int(self.view.id())) is not None
+        return _has_active_session_for_view(self.view)
+
+    def is_visible(self) -> bool:
+        return _has_active_folds_for_view(self.view)
 
 
 class SublimeDiffEditorExpandFoldBelowCommand(sublime_plugin.TextCommand):
@@ -1460,7 +1605,10 @@ class SublimeDiffEditorExpandFoldBelowCommand(sublime_plugin.TextCommand):
         _apply_fold_action(handle, fold, "below")
 
     def is_enabled(self) -> bool:
-        return get_registry().get_by_view(int(self.view.id())) is not None
+        return _has_active_session_for_view(self.view)
+
+    def is_visible(self) -> bool:
+        return _has_active_folds_for_view(self.view)
 
 
 class SublimeDiffEditorExpandAllFoldsCommand(sublime_plugin.WindowCommand):
@@ -1486,6 +1634,9 @@ class SublimeDiffEditorExpandAllFoldsCommand(sublime_plugin.WindowCommand):
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
 
+    def is_visible(self) -> bool:
+        return _has_active_folds(self.window)
+
 
 class SublimeDiffEditorRefoldUnchangedCommand(sublime_plugin.WindowCommand):
     """Clear sticky manual unfolds and refold eligible unchanged regions."""
@@ -1502,6 +1653,9 @@ class SublimeDiffEditorRefoldUnchangedCommand(sublime_plugin.WindowCommand):
 
     def is_enabled(self) -> bool:
         return _has_active_session(self.window)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 # ---------------------------------------------------------------------------
@@ -1546,6 +1700,9 @@ class SublimeDiffEditorReloadProxyFromOriginCommand(sublime_plugin.WindowCommand
             return False
         return handle.left_proxy is not None or handle.right_proxy is not None
 
+    def is_visible(self) -> bool:
+        return self.is_enabled()
+
 
 class SublimeDiffEditorRefreshSavedSnapshotCommand(sublime_plugin.WindowCommand):
     """Refresh the read-only Saved-on-Disk Ephemeral Source from disk."""
@@ -1562,6 +1719,9 @@ class SublimeDiffEditorRefreshSavedSnapshotCommand(sublime_plugin.WindowCommand)
     def is_enabled(self) -> bool:
         handle = _active_session(self.window)
         return bool(handle is not None and handle.is_saved_snapshot_session)
+
+    def is_visible(self) -> bool:
+        return self.is_enabled()
 
 
 class SublimeDiffEditorInitBufferCommand(sublime_plugin.TextCommand):
