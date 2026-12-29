@@ -11,9 +11,9 @@ jobs:
     name: Diff Engine Benchmarks (Python 3.8)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -38,8 +38,8 @@ jobs:
           import time
           from pathlib import Path
 
-          sys.path.insert(0, str(Path("plugin").resolve()))
-          from core.diff_engine import DiffOptions, compute_diff
+          sys.path.insert(0, str(Path.cwd().resolve()))
+          from plugin.core.diff_engine import DiffOptions, compute_diff
 
           def generate_pair(line_count, seed=42, edit_rate=0.02):
               rng = random.Random(seed)
@@ -99,7 +99,7 @@ jobs:
           PY
 
       - name: Upload benchmark JSON artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: benchmark-results
           path: benchmarks/results.json
