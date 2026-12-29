@@ -1,0 +1,106 @@
+name: Benchmarks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Diff Engine Benchmarks (Python 3.8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision Python 3.8 and benchmark dependencies
+        run: |
+          uv python install 3.8
+          uv venv --python 3.8 .venv
+          uv pip install --python .venv "pytest>=7.0" "hypothesis>=6.0"
+
+      - name: Run pytest benchmark marker
+        run: .venv/bin/pytest -m benchmark
+
+      - name: Collect p50/p95 timings and write job summary
+        run: |
+          mkdir -p benchmarks
+          .venv/bin/python - <<'PY'
+          import json
+          import math
+          import os
+          import random
+          import sys
+          import time
+          from pathlib import Path
+
+          sys.path.insert(0, str(Path("plugin").resolve()))
+          from core.diff_engine import DiffOptions, compute_diff
+
+          def generate_pair(line_count, seed=42, edit_rate=0.02):
+              rng = random.Random(seed)
+              left_lines = [
+                  f"def fn_{i}(x): return x * {i % 97} + {rng.randint(0, 999)}"
+                  for i in range(line_count)
+              ]
+              right_lines = list(left_lines)
+              edits = max(1, int(line_count * edit_rate))
+              for _ in range(edits):
+                  idx = rng.randrange(line_count)
+                  right_lines[idx] = f"def fn_{idx}(x): return x * {(idx + 1) % 97} + {rng.randint(0, 999)}"
+              return "\n".join(left_lines) + "\n", "\n".join(right_lines) + "\n"
+
+          def percentile(values, pct):
+              ordered = sorted(values)
+              idx = min(len(ordered) - 1, max(0, int(math.ceil(pct * len(ordered))) - 1))
+              return ordered[idx]
+
+          results = {}
+          runs_by_size = [(1000, 10), (10000, 5), (50000, 3)]
+          opts = DiffOptions(max_computation_time_ms=0)
+
+          summary_lines = [
+              "## Diff Engine Benchmark Summary (Python 3.8)",
+              "",
+              "| Lines | Runs | p50 (ms) | p95 (ms) |",
+              "|---:|---:|---:|---:|",
+          ]
+
+          for line_count, iterations in runs_by_size:
+              left, right = generate_pair(line_count, seed=100 + line_count)
+              samples_ms = []
+              for _ in range(iterations):
+                  t0 = time.perf_counter()
+                  compute_diff(left, right, opts)
+                  samples_ms.append((time.perf_counter() - t0) * 1000.0)
+              p50 = percentile(samples_ms, 0.50)
+              p95 = percentile(samples_ms, 0.95)
+              results[str(line_count)] = {
+                  "iterations": iterations,
+                  "samples_ms": [round(s, 3) for s in samples_ms],
+                  "p50_ms": round(p50, 3),
+                  "p95_ms": round(p95, 3),
+              }
+              summary_lines.append(f"| {line_count:,} | {iterations} | {p50:.2f} | {p95:.2f} |")
+
+          Path("benchmarks/results.json").write_text(
+              json.dumps(results, indent=2) + "\n", encoding="utf-8"
+          )
+          summary_text = "\n".join(summary_lines) + "\n"
+          print(summary_text)
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as handle:
+                  handle.write(summary_text)
+          PY
+
+      - name: Upload benchmark JSON artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: benchmarks/results.json
+          if-no-files-found: error

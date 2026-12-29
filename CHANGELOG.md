@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-29
+
+### Added
+
+- Greenfield Sublime Text 4 (Python 3.8+) pure-Python side-by-side live-editable diff editor.
+- Dedicated-window-only diff hosting with write-back-on-save Bridge Proxy support for dirty and untitled buffers and Saved-on-Disk snapshots.
+- Pure-Python diff engine featuring Histogram diff, Myers/Hirschberg fallback, Git indent-heuristic boundary shifting, short-match bridging, monotonic token-Dice line pairing, subword Myers intraline diffs, and hash-indexed Moved Block detection.
+- Calibrated `LAYOUT_BLOCK` Alignment Gaps with piecewise-linear `text_to_layout()` anchor scroll synchronization (vertical and horizontal).
+- Runtime color-scheme scope probing with zero scheme mutation, minimap Overview Markers, configurable gutter icons, and right-edge inline annotations.
+- Symmetric Unchanged Folds with sticky manual unfolds, incremental reveal controls, and delete-at-fold-boundary protection.
+- Wrap-around Hunk navigation, spatial and focus-relative copy/revert, line-granular partial copy, multi-Hunk copy, and split Moved Block inner-sync vs atomic two-site relocation.
+- Binary/non-text guards, EOL/encoding mismatch badges, external disk reload handling, and hot-reload rehydration.
+- Deterministic `.sublime-package` builder, local dev install helper, automated ST4 self-test harness, and cross-platform CI/release workflows.

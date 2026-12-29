@@ -1,0 +1,180 @@
+[
+    {
+        "caption": "Diff Editor: Compare Active With...",
+        "command": "sublime_diff_editor_compare_active_with"
+    },
+    {
+        "caption": "Diff Editor: Compare Active with Saved on Disk",
+        "command": "sublime_diff_editor_compare_with_saved"
+    },
+    {
+        "caption": "Diff Editor: Select for Compare",
+        "command": "sublime_diff_editor_select_for_compare"
+    },
+    {
+        "caption": "Diff Editor: Compare with Selected",
+        "command": "sublime_diff_editor_compare_with_selected"
+    },
+    {
+        "caption": "Diff Editor: Clear Staged Comparison Source",
+        "command": "sublime_diff_editor_clear_staged"
+    },
+    {
+        "caption": "Diff Editor: Compare Selections",
+        "command": "sublime_diff_editor_compare_selections"
+    },
+    {
+        "caption": "Diff Editor: Select Text for Compare",
+        "command": "sublime_diff_editor_mark_selection"
+    },
+    {
+        "caption": "Diff Editor: Swap Panes",
+        "command": "sublime_diff_editor_swap_panes"
+    },
+    {
+        "caption": "Diff Editor: Close Diff Session",
+        "command": "sublime_diff_editor_close_session"
+    },
+    {
+        "caption": "Diff Editor: Next Hunk",
+        "command": "sublime_diff_editor_next_hunk"
+    },
+    {
+        "caption": "Diff Editor: Previous Hunk",
+        "command": "sublime_diff_editor_prev_hunk"
+    },
+    {
+        "caption": "Diff Editor: First Hunk",
+        "command": "sublime_diff_editor_first_hunk"
+    },
+    {
+        "caption": "Diff Editor: Last Hunk",
+        "command": "sublime_diff_editor_last_hunk"
+    },
+    {
+        "caption": "Diff Editor: Jump to Hunk...",
+        "command": "sublime_diff_editor_jump_to_hunk"
+    },
+    {
+        "caption": "Diff Editor: Jump to Moved Block Counterpart",
+        "command": "sublime_diff_editor_jump_moved_counterpart"
+    },
+    {
+        "caption": "Diff Editor: Show Moved Block Changes",
+        "command": "sublime_diff_editor_show_moved_changes"
+    },
+    {
+        "caption": "Diff Editor: Copy Hunk to Right",
+        "command": "sublime_diff_editor_copy_hunk_right"
+    },
+    {
+        "caption": "Diff Editor: Copy Hunk to Left",
+        "command": "sublime_diff_editor_copy_hunk_left"
+    },
+    {
+        "caption": "Diff Editor: Revert Hunk from Other Pane",
+        "command": "sublime_diff_editor_revert_hunk"
+    },
+    {
+        "caption": "Diff Editor: Copy All Hunks to Right",
+        "command": "sublime_diff_editor_copy_all_right"
+    },
+    {
+        "caption": "Diff Editor: Copy All Hunks to Left",
+        "command": "sublime_diff_editor_copy_all_left"
+    },
+    {
+        "caption": "Diff Editor: Copy Inner Changes to Right",
+        "command": "sublime_diff_editor_copy_inner_changes_right"
+    },
+    {
+        "caption": "Diff Editor: Copy Inner Changes to Left",
+        "command": "sublime_diff_editor_copy_inner_changes_left"
+    },
+    {
+        "caption": "Diff Editor: Apply Move to Left",
+        "command": "sublime_diff_editor_apply_move_left"
+    },
+    {
+        "caption": "Diff Editor: Revert Move on Right",
+        "command": "sublime_diff_editor_revert_move_right"
+    },
+    {
+        "caption": "Diff Editor: Copy Line Endings to Right",
+        "command": "sublime_diff_editor_copy_line_endings_right"
+    },
+    {
+        "caption": "Diff Editor: Copy Line Endings to Left",
+        "command": "sublime_diff_editor_copy_line_endings_left"
+    },
+    {
+        "caption": "Diff Editor: Toggle Ignore Whitespace",
+        "command": "sublime_diff_editor_toggle_ignore_whitespace"
+    },
+    {
+        "caption": "Diff Editor: Toggle Ignore Blank Lines",
+        "command": "sublime_diff_editor_toggle_ignore_blank_lines"
+    },
+    {
+        "caption": "Diff Editor: Toggle Ignore Line Endings",
+        "command": "sublime_diff_editor_toggle_ignore_line_endings"
+    },
+    {
+        "caption": "Diff Editor: Toggle Moved Block Detection",
+        "command": "sublime_diff_editor_toggle_show_moves"
+    },
+    {
+        "caption": "Diff Editor: Toggle Horizontal Scroll Sync",
+        "command": "sublime_diff_editor_toggle_horizontal_sync"
+    },
+    {
+        "caption": "Diff Editor: Toggle Collapse Unchanged Regions",
+        "command": "sublime_diff_editor_toggle_collapse_unchanged"
+    },
+    {
+        "caption": "Diff Editor: Expand Unchanged Fold at Cursor",
+        "command": "sublime_diff_editor_expand_fold_at_cursor"
+    },
+    {
+        "caption": "Diff Editor: Expand Above by Step",
+        "command": "sublime_diff_editor_expand_fold_above"
+    },
+    {
+        "caption": "Diff Editor: Expand Below by Step",
+        "command": "sublime_diff_editor_expand_fold_below"
+    },
+    {
+        "caption": "Diff Editor: Expand All Unchanged Folds",
+        "command": "sublime_diff_editor_expand_all_folds"
+    },
+    {
+        "caption": "Diff Editor: Refold Unchanged Regions",
+        "command": "sublime_diff_editor_refold_unchanged"
+    },
+    {
+        "caption": "Diff Editor: Reload Proxy from Origin",
+        "command": "sublime_diff_editor_reload_proxy_from_origin"
+    },
+    {
+        "caption": "Diff Editor: Refresh Saved-on-Disk Snapshot",
+        "command": "sublime_diff_editor_refresh_saved_snapshot"
+    },
+    {
+        "caption": "Preferences: Sublime Diff Editor Settings",
+        "command": "edit_settings",
+        "args": {
+            "base_file": "${packages}/SublimeDiffEditor/SublimeDiffEditor.sublime-settings",
+            "user_file": "${packages}/User/SublimeDiffEditor.sublime-settings",
+            "default": "{\n\t$0\n}\n"
+        }
+    },
+    {
+        "caption": "Preferences: Sublime Diff Editor Key Bindings",
+        "command": "edit_settings",
+        "args": {
+            "base_file": "${packages}/SublimeDiffEditor/Default (${platform}).sublime-keymap",
+            "user_file": "${packages}/User/Default (${platform}).sublime-keymap",
+            "default": "[\n\t$0\n]\n"
+        }
+    }
+]

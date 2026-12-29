@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Python 3.8, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision Python 3.8 and test dependencies
+        shell: bash
+        run: |
+          uv python install 3.8
+          uv venv --python 3.8 .venv
+          uv pip install --python .venv "pytest>=7.0" "hypothesis>=6.0"
+          if [ -d .venv/Scripts ]; then
+            echo "$PWD/.venv/Scripts" >> "$GITHUB_PATH"
+          else
+            echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Run pytest (Layers 1-4)
+        shell: bash
+        run: pytest
+
+      - name: Verify Python 3.8 AST compatibility
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+
+          roots = [Path("plugin"), Path("scripts"), Path("tests/st4_harness")]
+          for root in roots:
+              if not root.exists():
+                  continue
+              for path in sorted(root.rglob("*.py")):
+                  source = path.read_text(encoding="utf-8")
+                  ast.parse(source, filename=str(path), feature_version=(3, 8))
+          print("Python 3.8 AST check passed.")
+          PY
+
+  test-latest-python:
+    name: Forward Check (Python 3.13, ubuntu-latest)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision Python 3.13 and test dependencies
+        run: |
+          uv python install 3.13
+          uv venv --python 3.13 .venv
+          uv pip install --python .venv "pytest>=7.0" "hypothesis>=6.0"
+
+      - name: Run pytest on Python 3.13
+        run: .venv/bin/pytest
+
+  lint:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision lint/typecheck tools
+        run: |
+          uv python install 3.10
+          uv venv --python 3.10 .venv
+          uv pip install --python .venv "ruff>=0.4" "mypy>=1.8"
+
+      - name: Ruff check
+        run: .venv/bin/ruff check plugin tests scripts
+
+      - name: Ruff format check
+        run: .venv/bin/ruff format --check plugin tests scripts
+
+      - name: Mypy check
+        run: .venv/bin/mypy plugin
+
+  build-package:
+    name: Build & Verify Package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision Python 3.8
+        shell: bash
+        run: |
+          uv python install 3.8
+          uv venv --python 3.8 .venv
+          if [ -d .venv/Scripts ]; then
+            echo "$PWD/.venv/Scripts" >> "$GITHUB_PATH"
+          else
+            echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Build and verify .sublime-package
+        shell: bash
+        run: |
+          python scripts/build_package.py --verify --output dist/SublimeDiffEditor.sublime-package
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          pkg = Path("dist/SublimeDiffEditor.sublime-package")
+          digest = hashlib.sha256(pkg.read_bytes()).hexdigest()
+          out = Path("dist/SublimeDiffEditor.sublime-package.sha256")
+          out.write_text(f"{digest}\n", encoding="utf-8")
+          print(f"Recorded digest: {digest}")
+          PY
+
+      - name: Upload built package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.os }}
+          path: |
+            dist/SublimeDiffEditor.sublime-package
+            dist/SublimeDiffEditor.sublime-package.sha256
+          if-no-files-found: error
+
+  verify-reproducibility:
+    name: Verify Cross-OS SHA-256 Equality
+    needs: build-package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all OS package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: pkg-*
+
+      - name: Assert byte-for-byte SHA-256 equality
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          digests = {}
+          for sha_file in sorted(Path("artifacts").glob("pkg-*/SublimeDiffEditor.sublime-package.sha256")):
+              digests[sha_file.parent.name] = sha_file.read_text(encoding="utf-8").strip()
+          print("Cross-OS digests:", digests)
+          assert len(digests) == 3, f"Expected 3 OS digests, got {len(digests)}: {digests}"
+          unique = set(digests.values())
+          assert len(unique) == 1, f"Non-reproducible builds detected: {digests}"
+          print("PASS: Identical SHA-256 across Windows, Linux, and macOS:", next(iter(unique)))
+          PY

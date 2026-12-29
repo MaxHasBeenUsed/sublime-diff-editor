@@ -1,0 +1,9 @@
+{
+  "description": "Helper function (with leading blank lines) moved below footer with single edited line",
+  "move_id": 1,
+  "left_move_span": [2, 7],
+  "right_move_span": [10, 15],
+  "left_insert_anchor": 15,
+  "right_insert_anchor": 2,
+  "paired_edited_line": [5, 13]
+}

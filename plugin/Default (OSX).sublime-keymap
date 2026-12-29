@@ -1,0 +1,72 @@
+[
+    {
+        "keys": ["ctrl+."],
+        "command": "sublime_diff_editor_next_hunk",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["ctrl+,"],
+        "command": "sublime_diff_editor_prev_hunk",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["ctrl+shift+,"],
+        "command": "sublime_diff_editor_first_hunk",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["ctrl+shift+."],
+        "command": "sublime_diff_editor_last_hunk",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+k", "super+h"],
+        "command": "sublime_diff_editor_jump_to_hunk",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+k", "super+m"],
+        "command": "sublime_diff_editor_jump_moved_counterpart",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+k", "super+shift+right"],
+        "command": "sublime_diff_editor_copy_hunk_right",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+k", "super+shift+left"],
+        "command": "sublime_diff_editor_copy_hunk_left",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+k", "super+z"],
+        "command": "sublime_diff_editor_revert_hunk",
+        "context": [
+            { "key": "diff_session_active", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+s"],
+        "command": "sublime_diff_editor_bridge_save",
+        "context": [
+            { "key": "diff_proxy_view", "operator": "equal", "operand": true }
+        ]
+    }
+]

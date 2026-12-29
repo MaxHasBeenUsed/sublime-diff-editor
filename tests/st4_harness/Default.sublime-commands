@@ -1,0 +1,6 @@
+[
+    {
+        "caption": "Diff Editor Harness: Run Self-Test",
+        "command": "sublime_diff_editor_run_selftest"
+    }
+]

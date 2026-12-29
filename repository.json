@@ -1,0 +1,22 @@
+{
+  "$schema": "sublime://packagecontrol.io/schemas/repository",
+  "schema_version": "3.0.0",
+  "packages": [
+    {
+      "name": "SublimeDiffEditor",
+      "description": "Interactive side-by-side live-editable file and buffer diff editor for Sublime Text 4.",
+      "author": "Sublime Diff Editor Contributors",
+      "homepage": "https://github.com/MaxHasBeenUsed/sublime-diff-editor",
+      "issues": "https://github.com/MaxHasBeenUsed/sublime-diff-editor/issues",
+      "labels": ["diff", "compare", "merge"],
+      "releases": [
+        {
+          "sublime_text": ">=4000",
+          "version": "0.1.0",
+          "url": "https://github.com/MaxHasBeenUsed/sublime-diff-editor/releases/download/v0.1.0/SublimeDiffEditor.sublime-package",
+          "date": "2026-12-29 00:00:00"
+        }
+      ]
+    }
+  ]
+}

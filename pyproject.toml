@@ -1,0 +1,55 @@
+[project]
+name = "sublime-diff-editor"
+version = "0.1.0"
+description = "Interactive side-by-side live-editable diff editor plugin for Sublime Text 4"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "hypothesis>=6.0",
+    "ruff>=0.4",
+    "mypy>=1.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["plugin"]
+testpaths = ["tests"]
+addopts = "-m 'not benchmark'"
+markers = [
+    "unit: fast unit tests",
+    "integration: stateful integration tests using ports fakes",
+    "property: Hypothesis property-based invariant tests",
+    "benchmark: opt-in performance benchmarks (excluded from default run)",
+]
+
+[tool.ruff]
+target-version = "py38"
+line-length = 100
+src = ["plugin", "tests", "scripts"]
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = ["UP006", "UP007", "UP035"]
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = ["plugin", "typings"]
+explicit_package_bases = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = false
+
+[[tool.mypy.overrides]]
+module = "core.*"
+strict = true
+disallow_any_generics = true
+
+[[tool.mypy.overrides]]
+module = ["st4.*", "sublime_diff_editor"]
+disallow_untyped_defs = false
+check_untyped_defs = true
+warn_return_any = false

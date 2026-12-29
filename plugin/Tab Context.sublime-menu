@@ -1,0 +1,23 @@
+[
+    { "caption": "-" },
+    {
+        "caption": "Diff Editor: Compare with Active View",
+        "command": "sublime_diff_editor_compare_active_with",
+        "args": { "group": -1, "index": -1 }
+    },
+    {
+        "caption": "Diff Editor: Compare with Saved on Disk",
+        "command": "sublime_diff_editor_compare_with_saved",
+        "args": { "group": -1, "index": -1 }
+    },
+    {
+        "caption": "Diff Editor: Select for Compare",
+        "command": "sublime_diff_editor_select_for_compare",
+        "args": { "group": -1, "index": -1 }
+    },
+    {
+        "caption": "Diff Editor: Compare with Selected",
+        "command": "sublime_diff_editor_compare_with_selected",
+        "args": { "group": -1, "index": -1 }
+    }
+]

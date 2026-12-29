@@ -1,0 +1,23 @@
+# Temporary and reference directories
+temp/
+.venv/
+dist/
+
+# Agents crap
+docs/tix
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# OS metadata
+.DS_Store
+Thumbs.db

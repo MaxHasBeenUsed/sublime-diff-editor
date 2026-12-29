@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "name": "single_middle_hunk_symmetric",
+      "left_line_count": 30,
+      "right_line_count": 30,
+      "context_lines": 3,
+      "min_hidden_lines": 3,
+      "hunks": [
+        {
+          "hunk_id": 1,
+          "kind": "modify",
+          "left": [14, 16],
+          "right": [14, 16]
+        }
+      ],
+      "expected": [
+        { "left": [0, 10], "right": [0, 10], "kind": "leading" },
+        { "left": [19, 29], "right": [19, 29], "kind": "trailing" }
+      ]
+    },
+    {
+      "name": "two_hunks_with_asymmetric_insert",
+      "left_line_count": 40,
+      "right_line_count": 45,
+      "context_lines": 3,
+      "min_hidden_lines": 3,
+      "hunks": [
+        {
+          "hunk_id": 1,
+          "kind": "insert",
+          "left": [8, 8],
+          "right": [8, 13]
+        },
+        {
+          "hunk_id": 2,
+          "kind": "modify",
+          "left": [28, 30],
+          "right": [33, 35]
+        }
+      ],
+      "expected": [
+        { "left": [0, 4], "right": [0, 4], "kind": "leading" },
+        { "left": [11, 24], "right": [16, 29], "kind": "interior" },
+        { "left": [33, 39], "right": [38, 44], "kind": "trailing" }
+      ]
+    },
+    {
+      "name": "ignore_blank_lines_asymmetric_unchanged_span",
+      "left_line_count": 25,
+      "right_line_count": 20,
+      "context_lines": 3,
+      "min_hidden_lines": 3,
+      "hunks": [
+        {
+          "hunk_id": 1,
+          "kind": "modify",
+          "left": [12, 13],
+          "right": [10, 11]
+        }
+      ],
+      "expected": [
+        { "left": [0, 8], "right": [0, 6], "kind": "leading" },
+        { "left": [16, 24], "right": [14, 19], "kind": "trailing" }
+      ]
+    },
+    {
+      "name": "leading_hunk_no_leading_fold",
+      "left_line_count": 15,
+      "right_line_count": 15,
+      "context_lines": 3,
+      "min_hidden_lines": 3,
+      "hunks": [
+        {
+          "hunk_id": 1,
+          "kind": "modify",
+          "left": [0, 2],
+          "right": [0, 2]
+        }
+      ],
+      "expected": [
+        { "left": [5, 14], "right": [5, 14], "kind": "trailing" }
+      ]
+    }
+  ]
+}

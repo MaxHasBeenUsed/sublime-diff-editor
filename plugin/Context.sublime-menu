@@ -1,0 +1,96 @@
+[
+    { "caption": "-" },
+    {
+        "caption": "Diff Editor",
+        "id": "sublime-diff-editor-context",
+        "children": [
+            {
+                "caption": "Compare Active With...",
+                "command": "sublime_diff_editor_compare_active_with"
+            },
+            {
+                "caption": "Compare Active with Saved on Disk",
+                "command": "sublime_diff_editor_compare_with_saved"
+            },
+            {
+                "caption": "Compare Selections",
+                "command": "sublime_diff_editor_compare_selections"
+            },
+            {
+                "caption": "Select Text for Compare",
+                "command": "sublime_diff_editor_mark_selection"
+            },
+            {
+                "caption": "Compare with Selected",
+                "command": "sublime_diff_editor_compare_with_selected"
+            },
+            { "caption": "-" },
+            {
+                "caption": "Copy Hunk to Right",
+                "command": "sublime_diff_editor_copy_hunk_right"
+            },
+            {
+                "caption": "Copy Hunk to Left",
+                "command": "sublime_diff_editor_copy_hunk_left"
+            },
+            {
+                "caption": "Revert Hunk from Other Pane",
+                "command": "sublime_diff_editor_revert_hunk"
+            },
+            {
+                "caption": "Copy All Hunks to Right",
+                "command": "sublime_diff_editor_copy_all_right"
+            },
+            {
+                "caption": "Copy All Hunks to Left",
+                "command": "sublime_diff_editor_copy_all_left"
+            },
+            { "caption": "-" },
+            {
+                "caption": "Jump to Moved Block Counterpart",
+                "command": "sublime_diff_editor_jump_moved_counterpart"
+            },
+            {
+                "caption": "Show Moved Block Changes",
+                "command": "sublime_diff_editor_show_moved_changes"
+            },
+            {
+                "caption": "Copy Inner Changes to Right",
+                "command": "sublime_diff_editor_copy_inner_changes_right"
+            },
+            {
+                "caption": "Copy Inner Changes to Left",
+                "command": "sublime_diff_editor_copy_inner_changes_left"
+            },
+            {
+                "caption": "Apply Move to Left",
+                "command": "sublime_diff_editor_apply_move_left"
+            },
+            {
+                "caption": "Revert Move on Right",
+                "command": "sublime_diff_editor_revert_move_right"
+            },
+            { "caption": "-" },
+            {
+                "caption": "Expand Unchanged Fold at Cursor",
+                "command": "sublime_diff_editor_expand_fold_at_cursor"
+            },
+            {
+                "caption": "Expand Above by Step",
+                "command": "sublime_diff_editor_expand_fold_above"
+            },
+            {
+                "caption": "Expand Below by Step",
+                "command": "sublime_diff_editor_expand_fold_below"
+            },
+            {
+                "caption": "Expand All Unchanged Folds",
+                "command": "sublime_diff_editor_expand_all_folds"
+            },
+            {
+                "caption": "Refold Unchanged Regions",
+                "command": "sublime_diff_editor_refold_unchanged"
+            }
+        ]
+    }
+]

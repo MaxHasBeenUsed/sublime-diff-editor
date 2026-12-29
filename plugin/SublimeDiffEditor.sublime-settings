@@ -1,0 +1,101 @@
+{
+    // Show the sidebar in new Diff Session windows.
+    "show_sidebar": false,
+
+    // Show the minimap (including Overview Markers) in new Diff Session windows.
+    "show_minimap": true,
+
+    // Show the status bar in new Diff Session windows.
+    "show_status_bar": true,
+
+    // Show the tab bar in new Diff Session windows.
+    "show_tabs": true,
+
+    // Show the menu bar in new Diff Session windows (Windows/Linux).
+    "show_menu": true,
+
+    // Inherit project folders from the originating window in new Diff Session windows.
+    "inherit_project_folders": true,
+
+    // Word wrap mode for new Diff Session Panes: "inherit", true, or false.
+    "word_wrap": "inherit",
+
+    // Ask for confirmation before closing the last non-diff workspace window.
+    "confirm_close_last_workspace_window": true,
+
+    // Synchronize horizontal scrolling between Panes.
+    "sync_horizontal_scroll": true,
+
+    // Maximum number of Alignment Gaps rendered per Pane (0 disables gaps).
+    "max_alignment_gaps": 500,
+
+    // Scroll polling interval in milliseconds during active scrolling (clamped 4..32).
+    "scroll_poll_active_ms": 4,
+
+    // Gutter icon style: "bars", "symbols", or "none".
+    "gutter_icons": "bars",
+
+    // Intraline Change rendering style: "auto", "fill", "underline", "outline", or "off".
+    "intraline_style": "auto",
+
+    // Highlight zero-width insertion/deletion anchors for empty Intraline Changes.
+    "highlight_empty_intraline": false,
+
+    // Optional scope overrides keyed by:
+    // deleted, inserted, deleted_char, inserted_char, moved, active_hunk.
+    "scope_overrides": {},
+
+    // Whitespace normalization for new Diff Sessions: "off", "trim", or "all".
+    "ignore_whitespace": "off",
+
+    // Ignore blank lines in new Diff Sessions.
+    "ignore_blank_lines": false,
+
+    // Ignore line ending differences (CRLF/LF/CR) in new Diff Sessions.
+    "ignore_line_endings": true,
+
+    // Enable Moved Block detection in new Diff Sessions.
+    "show_moves": true,
+
+    // Base debounce delay in milliseconds for live re-diff (clamped 50..1000).
+    "live_diff_debounce_ms": 150,
+
+    // Maximum diff computation budget in milliseconds (0 disables timeout).
+    "max_computation_time_ms": 5000,
+
+    // Skip Intraline Changes on lines longer than this length (0 disables intraline).
+    "max_intraline_line_length": 4000,
+
+    // Skip Intraline Changes on lines exceeding this token count (0 disables intraline).
+    "max_intraline_tokens": 512,
+
+    // Line-count threshold above which large-file safeguards activate (minimum 1000).
+    "large_file_line_threshold": 50000,
+
+    // File-size threshold in MB above which large-file safeguards activate (minimum 1).
+    "large_file_size_mb": 10,
+
+    // Collapse long unchanged spans into Unchanged Folds in new Diff Sessions.
+    "collapse_unchanged": false,
+
+    // Number of unchanged context lines kept visible around each Hunk.
+    "unchanged_context_lines": 3,
+
+    // Minimum unchanged lines required before creating an Unchanged Fold (minimum 1).
+    "unchanged_min_hidden_lines": 3,
+
+    // Number of lines revealed by incremental fold expand actions (minimum 1).
+    "unchanged_expand_step": 20,
+
+    // Inline Hunk action visibility: "active", "all", or "off".
+    "inline_hunk_actions": "active",
+
+    // Advance focus to the next Hunk after copying/reverting a Hunk.
+    "advance_after_copy": false,
+
+    // Prompt for confirmation before running Copy All Hunks.
+    "confirm_copy_all": true,
+
+    // Wrap around at the first/last Hunk during navigation.
+    "wrap_hunk_navigation": true
+}

@@ -1,0 +1,276 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-tag:
+    name: Validate Tag, Version & Changelog
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify tag matches version.py, pyproject.toml, and CHANGELOG.md
+        id: check
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          match = re.fullmatch(r"v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)", tag)
+          if not match:
+              sys.exit(f"Invalid SemVer tag: {tag}")
+          version = match.group(1)
+          is_prerelease = bool(match.group(2))
+
+          version_py = Path("plugin/core/version.py").read_text(encoding="utf-8")
+          m_ver = re.search(r'^__version__\s*=\s*"([^"]+)"', version_py, re.MULTILINE)
+          if not m_ver or m_ver.group(1) != version:
+              sys.exit(f"plugin/core/version.py mismatch: expected {version}, found {m_ver.group(1) if m_ver else None}")
+
+          pyproject = Path("pyproject.toml").read_text(encoding="utf-8")
+          m_proj = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.MULTILINE)
+          if not m_proj or m_proj.group(1) != version:
+              sys.exit(f"pyproject.toml mismatch: expected {version}, found {m_proj.group(1) if m_proj else None}")
+
+          repo_json_path = Path("repository.json")
+          if not repo_json_path.is_file():
+              sys.exit("Missing repository.json for Package Control")
+          repo_data = json.loads(repo_json_path.read_text(encoding="utf-8"))
+          if repo_data.get("schema_version") != "3.0.0":
+              sys.exit(f"repository.json schema_version must be 3.0.0, found {repo_data.get('schema_version')}")
+          packages = repo_data.get("packages") or []
+          pkg_entry = next((p for p in packages if p.get("name") == "SublimeDiffEditor"), None)
+          if pkg_entry is None:
+              sys.exit("repository.json missing SublimeDiffEditor package entry")
+          expected_suffix = f"/v{version}/SublimeDiffEditor.sublime-package"
+          rel_entry = next((r for r in (pkg_entry.get("releases") or []) if r.get("version") == version), None)
+          if rel_entry is None:
+              sys.exit(f"repository.json missing release entry for version {version}")
+          rel_url = rel_entry.get("url", "")
+          if not rel_url.endswith(expected_suffix):
+              sys.exit(f"repository.json release url must end with {expected_suffix}, found {rel_url}")
+          if "<OWNER>" in rel_url:
+              sys.exit("repository.json still contains <OWNER> placeholder in release url")
+
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          section_re = re.compile(
+              rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
+              re.MULTILINE | re.DOTALL,
+          )
+          m_log = section_re.search(changelog)
+          if not m_log:
+              if not is_prerelease:
+                  sys.exit(f"Missing CHANGELOG.md section for stable release [{version}]")
+              notes = f"Pre-release `{tag}`."
+          else:
+              notes = m_log.group(1).strip()
+
+          Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")
+
+          gh_output = os.environ["GITHUB_OUTPUT"]
+          with open(gh_output, "a", encoding="utf-8") as handle:
+              handle.write(f"version={version}\n")
+              handle.write(f"prerelease={'true' if is_prerelease else 'false'}\n")
+          print(f"Validated {tag} (prerelease={is_prerelease})")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+
+  test:
+    name: Test (Python 3.8, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision Python 3.8 and test dependencies
+        shell: bash
+        run: |
+          uv python install 3.8
+          uv venv --python 3.8 .venv
+          uv pip install --python .venv "pytest>=7.0" "hypothesis>=6.0"
+          if [ -d .venv/Scripts ]; then
+            echo "$PWD/.venv/Scripts" >> "$GITHUB_PATH"
+          else
+            echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Run pytest (Layers 1-4)
+        shell: bash
+        run: pytest
+
+      - name: Verify Python 3.8 AST compatibility
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+
+          for root in (Path("plugin"), Path("scripts"), Path("tests/st4_harness")):
+              if not root.exists():
+                  continue
+              for path in sorted(root.rglob("*.py")):
+                  ast.parse(path.read_text(encoding="utf-8"), filename=str(path), feature_version=(3, 8))
+          PY
+
+  lint:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision lint/typecheck tools
+        run: |
+          uv python install 3.10
+          uv venv --python 3.10 .venv
+          uv pip install --python .venv "ruff>=0.4" "mypy>=1.8"
+
+      - name: Ruff check
+        run: .venv/bin/ruff check plugin tests scripts
+
+      - name: Ruff format check
+        run: .venv/bin/ruff format --check plugin tests scripts
+
+      - name: Mypy check
+        run: .venv/bin/mypy plugin
+
+  build-package:
+    name: Build & Verify Package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Provision Python 3.8
+        shell: bash
+        run: |
+          uv python install 3.8
+          uv venv --python 3.8 .venv
+          if [ -d .venv/Scripts ]; then
+            echo "$PWD/.venv/Scripts" >> "$GITHUB_PATH"
+          else
+            echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Build and verify .sublime-package
+        shell: bash
+        run: |
+          python scripts/build_package.py --verify --output dist/SublimeDiffEditor.sublime-package
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          pkg = Path("dist/SublimeDiffEditor.sublime-package")
+          digest = hashlib.sha256(pkg.read_bytes()).hexdigest()
+          Path("dist/SublimeDiffEditor.sublime-package.sha256").write_text(f"{digest}\n", encoding="utf-8")
+          PY
+
+      - name: Upload built package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.os }}
+          path: |
+            dist/SublimeDiffEditor.sublime-package
+            dist/SublimeDiffEditor.sublime-package.sha256
+          if-no-files-found: error
+
+  verify-reproducibility:
+    name: Verify Cross-OS SHA-256 Equality
+    needs: build-package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all OS package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: pkg-*
+
+      - name: Assert byte-for-byte SHA-256 equality
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          digests = {}
+          for sha_file in sorted(Path("artifacts").glob("pkg-*/SublimeDiffEditor.sublime-package.sha256")):
+              digests[sha_file.parent.name] = sha_file.read_text(encoding="utf-8").strip()
+          assert len(digests) == 3, f"Expected 3 OS digests, got {len(digests)}: {digests}"
+          assert len(set(digests.values())) == 1, f"Non-reproducible builds detected: {digests}"
+          print("PASS:", next(iter(digests.values())))
+          PY
+
+  release:
+    name: Attest & Create Draft GitHub Release
+    needs: [validate-tag, test, lint, verify-reproducibility]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download verified package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pkg-ubuntu-latest
+          path: dist
+
+      - name: Download extracted release notes
+        uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: .
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/SublimeDiffEditor.sublime-package
+
+      - name: Create Draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ needs.validate-tag.outputs.prerelease }}
+          REPO: ${{ github.repository }}
+        run: |
+          FLAGS=(--draft --repo "$REPO" --title "Sublime Diff Editor $TAG" --notes-file release-notes.md --generate-notes)
+          if [ "$PRERELEASE" = "true" ]; then
+            FLAGS+=(--prerelease)
+          fi
+          gh release create "$TAG" dist/SublimeDiffEditor.sublime-package "${FLAGS[@]}"
