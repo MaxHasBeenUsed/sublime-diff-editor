@@ -5,9 +5,9 @@ from collections import Counter
 from typing import Counter as CounterType
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from core.diff_engine.cancel import CancelToken, TimeoutExceeded
-from core.diff_engine.line_diff import myers_diff_ids
-from core.diff_engine.types import DiffOptions, Hunk, IntralineSpan, PairedLine
+from .cancel import CancelToken, TimeoutExceeded
+from .line_diff import myers_diff_ids
+from .types import DiffOptions, Hunk, IntralineSpan, PairedLine
 
 DICE_THRESHOLD = 0.40
 DP_AREA_LIMIT = 400

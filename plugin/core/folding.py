@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from core.diff_engine.types import DiffResult, LineSpan
+from .diff_engine.types import DiffResult, LineSpan
 
 FoldKey = Tuple[int, int, int, int]
 FoldRange = Tuple[int, int]

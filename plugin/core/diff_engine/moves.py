@@ -3,10 +3,10 @@
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from core.diff_engine.cancel import CancelToken, TimeoutExceeded
-from core.diff_engine.intraline import compute_paired_lines
-from core.diff_engine.line_diff import align_lines, intern_lines
-from core.diff_engine.types import DiffOptions, Hunk, LineSpan, MovedBlock, PairedLine
+from .cancel import CancelToken, TimeoutExceeded
+from .intraline import compute_paired_lines
+from .line_diff import align_lines, intern_lines
+from .types import DiffOptions, Hunk, LineSpan, MovedBlock, PairedLine
 
 MAX_HASH_FREQ = 32
 MIN_CONTIGUOUS_LINES = 3

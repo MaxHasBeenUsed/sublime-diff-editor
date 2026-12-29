@@ -8,8 +8,8 @@ from typing import Any, Dict, List, Set
 
 import pytest
 
-from core.session_state import DEFAULT_SETTINGS_DICT
-from core.version import __version__
+from plugin.core.session_state import DEFAULT_SETTINGS_DICT
+from plugin.core.version import __version__
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = ROOT / "plugin"
@@ -156,7 +156,7 @@ def _reexported_names_via_ast(entrypoint_py: Path) -> Set[str]:
     imported: Set[str] = set()
     has_star = False
     for node in tree.body:
-        if isinstance(node, ast.ImportFrom) and node.module == "st4.commands":
+        if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module == "st4.commands":
             for alias in node.names:
                 if alias.name == "*":
                     has_star = True

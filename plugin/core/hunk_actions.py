@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from core.diff_engine.types import (
+from .diff_engine.types import (
     DiffResult,
     Hunk,
     IntralineSpan,

@@ -5,10 +5,10 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 import sublime
 
-from core.alignment import arbitrate_leader, clamp_horizontal
-from core.folding import FoldKey
-from core.session_state import SessionController, SessionLifecycleState
-from st4.registry import get_unload_epoch
+from ..core.alignment import arbitrate_leader, clamp_horizontal
+from ..core.folding import FoldKey
+from ..core.session_state import SessionController, SessionLifecycleState
+from .registry import get_unload_epoch
 
 IDLE_POLL_MS = 16
 UNFOCUSED_POLL_MS = 150

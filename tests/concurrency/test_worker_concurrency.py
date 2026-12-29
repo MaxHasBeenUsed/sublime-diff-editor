@@ -4,10 +4,10 @@ import threading
 import time
 from typing import Dict, List, Tuple
 
-from core.diff_engine.cancel import CancelToken
-from core.diff_engine.pipeline import compute_diff
-from core.diff_engine.types import DiffOptions, DiffResult
-from st4.worker import DiffWorkerPool
+from plugin.core.diff_engine.cancel import CancelToken
+from plugin.core.diff_engine.pipeline import compute_diff
+from plugin.core.diff_engine.types import DiffOptions, DiffResult
+from plugin.st4.worker import DiffWorkerPool
 
 
 def _empty_result(left_lines: int = 1, right_lines: int = 1) -> DiffResult:

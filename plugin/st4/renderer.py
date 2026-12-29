@@ -5,15 +5,15 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 import sublime
 
-from core.alignment import (
+from ..core.alignment import (
     AnchorMap,
     build_anchor_map,
     compute_alignment_gaps,
     compute_gap_padding,
     compute_viewport_pin,
 )
-from core.diff_engine.types import DiffResult, Hunk, IntralineSpan, MovedBlock
-from core.folding import (
+from ..core.diff_engine.types import DiffResult, Hunk, IntralineSpan, MovedBlock
+from ..core.folding import (
     FoldKey,
     FoldRange,
     UnchangedFold,
@@ -21,9 +21,9 @@ from core.folding import (
     plan_unchanged_folds,
     reconcile_user_and_plugin_folds,
 )
-from core.hunk_actions import MovedDiffPreview, build_moved_diff_preview
-from core.ports import CommitPlan, RendererPort
-from core.session_state import Settings, StatusCache
+from ..core.hunk_actions import MovedDiffPreview, build_moved_diff_preview
+from ..core.ports import CommitPlan, RendererPort
+from ..core.session_state import Settings, StatusCache
 
 PACKAGE_NAME = "SublimeDiffEditor"
 

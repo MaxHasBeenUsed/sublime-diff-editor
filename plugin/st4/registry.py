@@ -5,15 +5,15 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 import sublime
 
-from core.folding import FoldKey
-from core.ports import BufferSnapshot, TimerHandle, TimerPort, ViewPort, WindowPort
-from core.session_state import (
+from ..core.folding import FoldKey
+from ..core.ports import BufferSnapshot, TimerHandle, TimerPort, ViewPort, WindowPort
+from ..core.session_state import (
     SOURCE_KIND_FILE,
     BridgeProxyState,
     SessionController,
     Settings,
 )
-from st4.worker import DiffWorkerPool
+from .worker import DiffWorkerPool
 
 _unload_epoch: int = 0
 _current_settings: Settings = Settings()

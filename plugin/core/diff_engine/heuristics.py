@@ -3,7 +3,7 @@
 import re
 from typing import List, Sequence, Tuple
 
-from core.diff_engine.types import LineSpan
+from .types import LineSpan
 
 # Verified constants from Git xdiff/xdiffi.c.
 START_OF_FILE_PENALTY = 1

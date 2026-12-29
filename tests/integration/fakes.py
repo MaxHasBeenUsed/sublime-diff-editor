@@ -6,9 +6,9 @@ No fake sublime or sublime_plugin modules are defined here.
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from core.diff_engine.cancel import CancelToken
-from core.diff_engine.types import DiffResult
-from core.ports import BufferSnapshot, CommitPlan, ViewPort
+from plugin.core.diff_engine.cancel import CancelToken
+from plugin.core.diff_engine.types import DiffResult
+from plugin.core.ports import BufferSnapshot, CommitPlan, ViewPort
 
 
 class FakeView:

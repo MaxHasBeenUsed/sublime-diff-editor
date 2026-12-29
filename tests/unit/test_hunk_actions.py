@@ -6,7 +6,7 @@ from typing import List, Tuple
 
 import pytest
 
-from core.diff_engine.types import (
+from plugin.core.diff_engine.types import (
     DiffResult,
     Hunk,
     IntralineSpan,
@@ -14,7 +14,7 @@ from core.diff_engine.types import (
     MovedBlock,
     PairedLine,
 )
-from core.hunk_actions import (
+from plugin.core.hunk_actions import (
     LineEdit,
     apply_line_edits_to_text,
     build_moved_diff_preview,

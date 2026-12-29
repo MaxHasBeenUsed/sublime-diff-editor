@@ -2,8 +2,8 @@
 
 import pytest
 
-from core.diff_engine.pipeline import compute_diff
-from core.session_state import (
+from plugin.core.diff_engine.pipeline import compute_diff
+from plugin.core.session_state import (
     SOURCE_KIND_BRIDGE_PROXY,
     SOURCE_KIND_SAVED_SNAPSHOT,
     BridgeProxyState,

@@ -10,8 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Optional, Set
 
-from core.diff_engine.cancel import CancelledError, CancelToken
-from core.diff_engine.types import DiffResult
+from ..core.diff_engine.cancel import CancelledError, CancelToken
+from ..core.diff_engine.types import DiffResult
 
 MarshalFn = Callable[[Callable[[], None]], None]
 ErrorFn = Callable[[str, int, BaseException], None]

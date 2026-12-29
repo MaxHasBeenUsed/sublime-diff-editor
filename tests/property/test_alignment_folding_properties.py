@@ -4,15 +4,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from core.alignment import (
+from plugin.core.alignment import (
     build_anchor_map,
     clamp_horizontal,
     compute_alignment_gaps,
     compute_gap_padding,
     compute_viewport_pin,
 )
-from core.diff_engine.types import DiffResult, Hunk, LineSpan
-from core.folding import plan_unchanged_folds, reconcile_user_and_plugin_folds
+from plugin.core.diff_engine.types import DiffResult, Hunk, LineSpan
+from plugin.core.folding import plan_unchanged_folds, reconcile_user_and_plugin_folds
 
 
 @st.composite

@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import List
 
-from core.diff_engine import (
+from plugin.core.diff_engine import (
     CancelToken,
     DiffOptions,
     DiffResult,
@@ -11,7 +11,7 @@ from core.diff_engine import (
     LineSpan,
     compute_diff,
 )
-from core.diff_engine.heuristics import (
+from plugin.core.diff_engine.heuristics import (
     END_OF_FILE_PENALTY,
     POST_BLANK_WEIGHT,
     RELATIVE_INDENT_PENALTY,
@@ -21,13 +21,13 @@ from core.diff_engine.heuristics import (
     compact_and_shift_blocks,
     merge_short_matches,
 )
-from core.diff_engine.intraline import (
+from plugin.core.diff_engine.intraline import (
     diff_line_pair,
     pair_modified_lines,
     tokenize_line,
 )
-from core.diff_engine.line_diff import align_lines, intern_lines, myers_diff_ids
-from core.diff_engine.normalize import (
+from plugin.core.diff_engine.line_diff import align_lines, intern_lines, myers_diff_ids
+from plugin.core.diff_engine.normalize import (
     normalize_eol_label,
     normalize_side,
     split_lines_with_eof,

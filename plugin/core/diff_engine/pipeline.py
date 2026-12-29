@@ -2,18 +2,18 @@
 
 from typing import List, Optional, Tuple
 
-from core.diff_engine.cancel import CancelledError, CancelToken
-from core.diff_engine.heuristics import compact_and_shift_blocks, merge_short_matches
-from core.diff_engine.intraline import refine_hunks_intraline
-from core.diff_engine.line_diff import align_lines, intern_lines
-from core.diff_engine.moves import detect_moves
-from core.diff_engine.normalize import (
+from .cancel import CancelledError, CancelToken
+from .heuristics import compact_and_shift_blocks, merge_short_matches
+from .intraline import refine_hunks_intraline
+from .line_diff import align_lines, intern_lines
+from .moves import detect_moves
+from .normalize import (
     normalize_eol_label,
     normalize_side,
     project_edit_ranges_to_raw,
     split_lines_with_eof,
 )
-from core.diff_engine.types import DiffOptions, DiffResult, Hunk, LineSpan, MovedBlock
+from .types import DiffOptions, DiffResult, Hunk, LineSpan, MovedBlock
 
 LINE_BUDGET_FRACTION = 0.60
 INTRALINE_BUDGET_FRACTION = 0.85

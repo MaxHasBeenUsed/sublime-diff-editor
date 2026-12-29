@@ -7,9 +7,9 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 import sublime
 
-from core.diff_engine import compute_diff
-from core.folding import FoldKey
-from core.session_state import (
+from ..core.diff_engine import compute_diff
+from ..core.folding import FoldKey
+from ..core.session_state import (
     BINARY_COMPARE_MAX_BYTES,
     SESSION_METADATA_KEY,
     SOURCE_KIND_BRIDGE_PROXY,
@@ -26,13 +26,13 @@ from core.session_state import (
     is_binary_file,
     serialize_session_metadata,
 )
-from st4.bridge import (
+from .bridge import (
     init_bridge_proxy_state,
     populate_initial_buffer,
     prompt_dirty_proxy_on_close,
     transition_to_orphaned,
 )
-from st4.registry import (
+from .registry import (
     DiffSessionHandle,
     SessionRegistry,
     ST4TimerPort,
@@ -43,9 +43,9 @@ from st4.registry import (
     get_unload_epoch,
     get_worker_pool,
 )
-from st4.renderer import ST4Renderer
-from st4.scroll_sync import ScrollSyncLoop
-from st4.worker import DiffWorkerPool
+from .renderer import ST4Renderer
+from .scroll_sync import ScrollSyncLoop
+from .worker import DiffWorkerPool
 
 TWO_COLUMN_LAYOUT: Dict[str, Any] = {
     "cols": [0.0, 0.5, 1.0],

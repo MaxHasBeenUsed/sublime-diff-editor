@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from typing import List, Sequence, Tuple
 
-from core.diff_engine.types import DiffOptions, LineSpan
+from .types import DiffOptions, LineSpan
 
 _TRIM_HWS_RE = re.compile(r"^[^\S\r\n]+|[^\S\r\n]+$")
 _ALL_HWS_RE = re.compile(r"[^\S\r\n]+")

@@ -5,8 +5,8 @@ from typing import List
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from core.diff_engine import CancelToken, DiffOptions, DiffResult, compute_diff
-from core.diff_engine.normalize import normalize_side, split_lines_with_eof
+from plugin.core.diff_engine import CancelToken, DiffOptions, DiffResult, compute_diff
+from plugin.core.diff_engine.normalize import normalize_side, split_lines_with_eof
 
 LINE_ATOMS = st.sampled_from(
     [

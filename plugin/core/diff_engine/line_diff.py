@@ -2,8 +2,8 @@
 
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from core.diff_engine.cancel import CancelToken, TimeoutExceeded
-from core.diff_engine.types import LineSpan
+from .cancel import CancelToken, TimeoutExceeded
+from .types import LineSpan
 
 MAX_CHAIN_LENGTH = 64
 HISTOGRAM_CHECK_INTERVAL = 64

@@ -3,8 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence, Tuple
 
-from core.diff_engine.cancel import CancelToken
-from core.diff_engine.types import DiffResult
+from .diff_engine.cancel import CancelToken
+from .diff_engine.types import DiffResult
 
 
 @dataclass(frozen=True)

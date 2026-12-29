@@ -2,7 +2,7 @@
 
 import pytest
 
-from core.alignment import (
+from plugin.core.alignment import (
     AlignmentGap,
     AnchorMap,
     AnchorPoint,
@@ -13,7 +13,7 @@ from core.alignment import (
     compute_gap_padding,
     compute_viewport_pin,
 )
-from core.diff_engine.types import DiffResult, Hunk, LineSpan
+from plugin.core.diff_engine.types import DiffResult, Hunk, LineSpan
 
 
 def _make_diff(hunks, left_lines=100, right_lines=100):

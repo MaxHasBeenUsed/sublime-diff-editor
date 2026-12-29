@@ -6,9 +6,9 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 import sublime
 import sublime_plugin
 
-from core.diff_engine.types import DiffResult, Hunk, MovedBlock
-from core.folding import UnchangedFold, apply_incremental_reveal
-from core.hunk_actions import (
+from ..core.diff_engine.types import DiffResult, Hunk, MovedBlock
+from ..core.folding import UnchangedFold, apply_incremental_reveal
+from ..core.hunk_actions import (
     EditPlan,
     build_nav_stops,
     counterpart_target_line,
@@ -21,31 +21,31 @@ from core.hunk_actions import (
     plan_multi_hunk_copy,
     plan_partial_copy,
 )
-from core.session_state import (
+from ..core.session_state import (
     SOURCE_KIND_FILE,
     SOURCE_KIND_SELECTION,
 )
-from st4.bridge import (
+from .bridge import (
     APPLY_EDITS_COMMAND,
     commit_proxy_to_origin,
     mark_proxy_modified,
     refresh_saved_snapshot,
     reload_proxy_from_origin,
 )
-from st4.host import (
+from .host import (
     SourceSpec,
     close_diff_session,
     create_diff_session,
     swap_panes,
 )
-from st4.registry import (
+from .registry import (
     DiffSessionHandle,
     StagedComparisonSource,
     get_registry,
     get_settings,
     get_unload_epoch,
 )
-from st4.renderer import line_region
+from .renderer import line_region
 
 _STAGED_STATUS_KEY = "sublime_diff_editor.staged"
 
@@ -801,7 +801,12 @@ class SublimeDiffEditorCompareFilesCommand(sublime_plugin.ApplicationCommand):
             right_spec=SourceSpec(kind="file", path=right_path),
         )
 
-    def is_visible(self, files: Optional[List[str]] = None) -> bool:
+    def is_visible(
+        self,
+        left: Optional[str] = None,
+        right: Optional[str] = None,
+        files: Optional[List[str]] = None,
+    ) -> bool:
         if files is None:
             return True
         return len(files) == 2

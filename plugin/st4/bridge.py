@@ -5,7 +5,7 @@ from typing import Callable, List, Optional, Set, Tuple
 
 import sublime
 
-from core.session_state import (
+from ..core.session_state import (
     BridgeProxyState,
     check_origin_divergence,
     compute_content_hash,
@@ -13,7 +13,7 @@ from core.session_state import (
     mark_orphaned,
     update_after_write_back,
 )
-from st4.registry import DiffSessionHandle, get_registry
+from .registry import DiffSessionHandle, get_registry
 
 INIT_COMMAND = "sublime_diff_editor_init_buffer"
 APPLY_EDITS_COMMAND = "sublime_diff_editor_apply_edits"
@@ -374,7 +374,7 @@ def _open_conflict_session(
     proxy_text: str,
 ) -> None:
     """Open a conflict Diff Session: Left = fresh origin proxy, Right = diverged proxy text."""
-    from st4.host import SourceSpec, create_diff_session
+    from .host import SourceSpec, create_diff_session
 
     proxy_view = handle.view_for_side(side)
     label = os.path.basename(origin_view.file_name() or origin_view.name() or "untitled")

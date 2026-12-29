@@ -6,7 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from core.session_state import (
+from plugin.core.session_state import (
     DEFAULT_SETTINGS_DICT,
     VALID_SCOPE_OVERRIDE_KEYS,
     Settings,

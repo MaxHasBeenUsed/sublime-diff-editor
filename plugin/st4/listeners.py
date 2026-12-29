@@ -5,11 +5,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import sublime
 import sublime_plugin
 
-from core.folding import FoldKey, UnchangedFold
-from core.hunk_actions import find_active_hunk
-from core.ports import CommitPlan
-from core.session_state import SessionLifecycleState, format_status_bar
-from st4.bridge import (
+from ..core.folding import FoldKey, UnchangedFold
+from ..core.hunk_actions import find_active_hunk
+from ..core.ports import CommitPlan
+from ..core.session_state import SessionLifecycleState, format_status_bar
+from .bridge import (
     commit_proxy_to_origin,
     handle_post_undo_safety_net,
     mark_origin_modified,
@@ -18,14 +18,14 @@ from st4.bridge import (
     should_block_undo_command,
     transition_to_orphaned,
 )
-from st4.host import (
+from .host import (
     check_post_open_view_supported,
     close_diff_session,
     handle_single_pane_close,
     should_block_close_last_workspace_window,
 )
-from st4.registry import DiffSessionHandle, get_registry, get_unload_epoch
-from st4.renderer import line_region
+from .registry import DiffSessionHandle, get_registry, get_unload_epoch
+from .renderer import line_region
 
 _IMMEDIATE_SYNC_COMMANDS: Tuple[str, ...] = (
     "scroll_lines",

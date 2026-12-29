@@ -1,8 +1,8 @@
 """Pure-Python 3.8 diff engine package for Sublime Diff Editor."""
 
-from core.diff_engine.cancel import CancelledError, CancelToken, TimeoutExceeded
-from core.diff_engine.pipeline import compute_diff
-from core.diff_engine.types import (
+from .cancel import CancelledError, CancelToken, TimeoutExceeded
+from .pipeline import compute_diff
+from .types import (
     DiffOptions,
     DiffResult,
     Hunk,

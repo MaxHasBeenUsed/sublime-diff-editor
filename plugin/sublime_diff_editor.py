@@ -36,13 +36,15 @@ _RELOAD_ORDER: Tuple[str, ...] = (
     "st4.commands",
 )
 
+_pkg_prefix = f"{__package__}." if __package__ else ""
 for _module_name in _RELOAD_ORDER:
-    if _module_name in sys.modules:
-        importlib.reload(sys.modules[_module_name])
+    _full_name = f"{_pkg_prefix}{_module_name}"
+    if _full_name in sys.modules:
+        importlib.reload(sys.modules[_full_name])
 
-from core.session_state import DEFAULT_SETTINGS_DICT, Settings, validate_settings  # noqa: E402
-from st4.bridge import PROXY_STATUS_KEY  # noqa: E402
-from st4.commands import (  # noqa: E402
+from .core.session_state import DEFAULT_SETTINGS_DICT, Settings, validate_settings  # noqa: E402
+from .st4.bridge import PROXY_STATUS_KEY  # noqa: E402
+from .st4.commands import (  # noqa: E402
     SublimeDiffEditorApplyEditsCommand,
     SublimeDiffEditorApplyMoveLeftCommand,
     SublimeDiffEditorBridgeSaveCommand,
@@ -91,9 +93,9 @@ from st4.commands import (  # noqa: E402
     SublimeDiffEditorWindowNoopCommand,
     wire_navigation_callbacks,
 )
-from st4.host import rehydrate_sessions  # noqa: E402
-from st4.listeners import SublimeDiffEditorEventListener  # noqa: E402
-from st4.registry import (  # noqa: E402
+from .st4.host import rehydrate_sessions  # noqa: E402
+from .st4.listeners import SublimeDiffEditorEventListener  # noqa: E402
+from .st4.registry import (  # noqa: E402
     bump_unload_epoch,
     get_registry,
     set_settings,

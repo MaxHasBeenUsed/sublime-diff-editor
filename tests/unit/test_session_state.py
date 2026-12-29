@@ -5,10 +5,10 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import pytest
 
-from core.diff_engine.cancel import CancelToken
-from core.diff_engine.types import DiffOptions, DiffResult, Hunk, LineSpan, MovedBlock
-from core.ports import BufferSnapshot, CommitPlan, TimerHandle
-from core.session_state import (
+from plugin.core.diff_engine.cancel import CancelToken
+from plugin.core.diff_engine.types import DiffOptions, DiffResult, Hunk, LineSpan, MovedBlock
+from plugin.core.ports import BufferSnapshot, CommitPlan, TimerHandle
+from plugin.core.session_state import (
     BINARY_COMPARE_MAX_BYTES,
     BINARY_SNIFF_BYTES,
     DEFAULT_SETTINGS_DICT,

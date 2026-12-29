@@ -6,8 +6,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from core.diff_engine.types import DiffResult, Hunk, LineSpan, MovedBlock
-from core.hunk_actions import (
+from plugin.core.diff_engine.types import DiffResult, Hunk, LineSpan, MovedBlock
+from plugin.core.hunk_actions import (
     LineEdit,
     _split_lines_with_eof,
     apply_line_edits_to_text,

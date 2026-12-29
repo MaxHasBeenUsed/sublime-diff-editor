@@ -284,17 +284,97 @@ def verify_package(archive_path: Path, expected_entries: Optional[Set[str]] = No
                 except ValueError as exc:
                     errors.append(f"Failed to parse {member}: {exc}")
 
-        if "core/__init__.py" in name_set:
-            check_code = (
-                "import sys, zipimport; "
-                "pkg = sys.argv[1]; "
-                "sys.path.insert(0, pkg); "
-                "import core, core.version, core.session_state; "
-                "assert core.version.__version__, 'empty version'; "
-                "loader = core.__loader__; "
-                "assert isinstance(loader, zipimport.zipimporter), "
-                "f'expected zipimporter, got {type(loader)}'"
+        if "sublime_diff_editor.py" in name_set and "core/__init__.py" in name_set:
+            check_code = r"""
+import importlib
+import importlib.abc
+import importlib.machinery
+import sys
+import types
+import zipfile
+
+pkg_name = "SublimeDiffEditor"
+archive = sys.argv[1]
+zf = zipfile.ZipFile(archive, "r")
+members = set(zf.namelist())
+
+# Mirror ST4's sublime_plugin.ZipLoader: mount archive under package namespace
+# WITHOUT adding archive root to sys.path.
+class _ST4ZipLoader(importlib.abc.Loader):
+    def __init__(self, fullname, member, is_pkg):
+        self._fullname = fullname
+        self._member = member
+        self._is_pkg = is_pkg
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        module.__file__ = archive + "/" + self._member
+        if self._is_pkg:
+            module.__path__ = [archive + "/" + self._member.rsplit("/", 1)[0]]
+        if self._member is not None:
+            source = zf.read(self._member)
+            code = compile(source, module.__file__, "exec")
+            exec(code, module.__dict__)
+
+class _ST4ZipFinder(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path, target=None):
+        if fullname == pkg_name:
+            spec = importlib.machinery.ModuleSpec(fullname, None, is_package=True)
+            spec.submodule_search_locations = [archive]
+            return spec
+        prefix = pkg_name + "."
+        if not fullname.startswith(prefix):
+            return None
+        rel = fullname[len(prefix):].replace(".", "/")
+        pkg_init = rel + "/__init__.py"
+        mod_file = rel + ".py"
+        if pkg_init in members:
+            return importlib.machinery.ModuleSpec(
+                fullname,
+                _ST4ZipLoader(fullname, pkg_init, True),
+                is_package=True,
             )
+        if mod_file in members:
+            return importlib.machinery.ModuleSpec(
+                fullname,
+                _ST4ZipLoader(fullname, mod_file, False),
+                is_package=False,
+            )
+        return None
+
+sys.meta_path.insert(0, _ST4ZipFinder())
+
+sublime = types.ModuleType("sublime")
+for cls_name in ("View", "Window", "Edit", "Region", "Phantom", "PhantomSet", "Settings", "Sheet"):
+    setattr(sublime, cls_name, type(cls_name, (), {}))
+sublime.OP_EQUAL = 0
+sublime.OP_NOT_EQUAL = 1
+sublime.LAYOUT_BLOCK = 2
+sublime.RegionFlags = type("RegionFlags", (), {})
+sublime.NewFileFlags = type("NewFileFlags", (), {})
+sys.modules["sublime"] = sublime
+
+sublime_plugin = types.ModuleType("sublime_plugin")
+for cls_name in ("ApplicationCommand", "WindowCommand", "TextCommand", "EventListener"):
+    setattr(sublime_plugin, cls_name, type(cls_name, (), {}))
+sys.modules["sublime_plugin"] = sublime_plugin
+
+mod = importlib.import_module(pkg_name + ".sublime_diff_editor")
+ver_mod = importlib.import_module(pkg_name + ".core.version")
+assert ver_mod.__version__, "empty version"
+assert hasattr(mod, "SublimeDiffEditorCompareActiveWithCommand"), "missing command"
+assert hasattr(mod, "SublimeDiffEditorEventListener"), "missing listener"
+assert "core" not in sys.modules, "unexpected top-level core module"
+assert "st4" not in sys.modules, "unexpected top-level st4 module"
+reloaded = importlib.reload(mod)
+assert hasattr(
+    reloaded, "SublimeDiffEditorCompareActiveWithCommand"
+), "missing command after reload"
+assert "core" not in sys.modules and "st4" not in sys.modules
+zf.close()
+"""
             proc = subprocess.run(
                 [sys.executable, "-I", "-c", check_code, str(archive_path.resolve())],
                 capture_output=True,
@@ -302,7 +382,7 @@ def verify_package(archive_path: Path, expected_entries: Optional[Set[str]] = No
             )
             if proc.returncode != 0:
                 stderr = (proc.stderr or proc.stdout).strip()
-                errors.append(f"zipimport check for core failed: {stderr}")
+                errors.append(f"ST4 package-namespace load check failed: {stderr}")
 
     return errors
 

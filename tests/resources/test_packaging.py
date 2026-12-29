@@ -82,20 +82,118 @@ def test_deterministic_builds_have_identical_sha256_and_exact_allowlist(tmp_path
 
 
 @pytest.mark.unit
-def test_packaged_core_and_pipeline_import_via_zipimport(tmp_path: Path) -> None:
+def test_packaged_plugin_loads_under_st4_package_namespace(tmp_path: Path) -> None:
     builder = _load_build_module()
     archive = tmp_path / "SublimeDiffEditor.sublime-package"
     builder.build_package(ROOT, archive)
 
-    script = (
-        "import json, sys, zipimport; "
-        "sys.path.insert(0, sys.argv[1]); "
-        "import core; "
-        "from core.diff_engine.pipeline import compute_diff; "
-        "assert isinstance(core.__loader__, zipimport.zipimporter); "
-        "res = compute_diff('alpha\\nbeta\\n', 'alpha\\ngamma\\n'); "
-        "print(json.dumps({'hunks': len(res.hunks), 'left': res.left_line_count}))"
+    script = r"""
+import importlib
+import importlib.abc
+import importlib.machinery
+import json
+import sys
+import types
+import zipfile
+
+pkg_name = "SublimeDiffEditor"
+archive = sys.argv[1]
+zf = zipfile.ZipFile(archive, "r")
+members = set(zf.namelist())
+
+# Confirm archive root is NOT on sys.path (bare `import core` must fail).
+try:
+    import core  # noqa: F401
+except ModuleNotFoundError:
+    core_blocked = True
+else:
+    core_blocked = False
+assert core_blocked, "top-level core should not be importable without archive on sys.path"
+
+class _ST4ZipLoader(importlib.abc.Loader):
+    def __init__(self, fullname, member, is_pkg):
+        self._fullname = fullname
+        self._member = member
+        self._is_pkg = is_pkg
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        module.__file__ = archive + "/" + self._member
+        if self._is_pkg:
+            module.__path__ = [archive + "/" + self._member.rsplit("/", 1)[0]]
+        if self._member is not None:
+            source = zf.read(self._member)
+            code = compile(source, module.__file__, "exec")
+            exec(code, module.__dict__)
+
+class _ST4ZipFinder(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path, target=None):
+        if fullname == pkg_name:
+            spec = importlib.machinery.ModuleSpec(fullname, None, is_package=True)
+            spec.submodule_search_locations = [archive]
+            return spec
+        prefix = pkg_name + "."
+        if not fullname.startswith(prefix):
+            return None
+        rel = fullname[len(prefix):].replace(".", "/")
+        pkg_init = rel + "/__init__.py"
+        mod_file = rel + ".py"
+        if pkg_init in members:
+            return importlib.machinery.ModuleSpec(
+                fullname,
+                _ST4ZipLoader(fullname, pkg_init, True),
+                is_package=True,
+            )
+        if mod_file in members:
+            return importlib.machinery.ModuleSpec(
+                fullname,
+                _ST4ZipLoader(fullname, mod_file, False),
+                is_package=False,
+            )
+        return None
+
+sys.meta_path.insert(0, _ST4ZipFinder())
+
+sublime = types.ModuleType("sublime")
+for cls_name in ("View", "Window", "Edit", "Region", "Phantom", "PhantomSet", "Settings", "Sheet"):
+    setattr(sublime, cls_name, type(cls_name, (), {}))
+sublime.OP_EQUAL = 0
+sublime.OP_NOT_EQUAL = 1
+sublime.LAYOUT_BLOCK = 2
+sublime.RegionFlags = type("RegionFlags", (), {})
+sublime.NewFileFlags = type("NewFileFlags", (), {})
+sys.modules["sublime"] = sublime
+
+sublime_plugin = types.ModuleType("sublime_plugin")
+for cls_name in ("ApplicationCommand", "WindowCommand", "TextCommand", "EventListener"):
+    setattr(sublime_plugin, cls_name, type(cls_name, (), {}))
+sys.modules["sublime_plugin"] = sublime_plugin
+
+mod = importlib.import_module(pkg_name + ".sublime_diff_editor")
+for name in mod.__all__:
+    assert hasattr(mod, name), f"missing exported symbol {name}"
+assert hasattr(mod, "SublimeDiffEditorEventListener")
+
+pipeline = importlib.import_module(pkg_name + ".core.diff_engine.pipeline")
+res = pipeline.compute_diff("alpha\nbeta\n", "alpha\ngamma\n")
+reloaded = importlib.reload(mod)
+for name in reloaded.__all__:
+    assert hasattr(reloaded, name), f"missing exported symbol after reload: {name}"
+assert "core" not in sys.modules
+assert "st4" not in sys.modules
+zf.close()
+print(
+    json.dumps(
+        {
+            "hunks": len(res.hunks),
+            "left": res.left_line_count,
+            "core_blocked": core_blocked,
+        }
     )
+)
+"""
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     proc = subprocess.run(
         [sys.executable, "-I", "-c", script, str(archive.resolve())],
@@ -105,6 +203,6 @@ def test_packaged_core_and_pipeline_import_via_zipimport(tmp_path: Path) -> None
         text=True,
         check=False,
     )
-    assert proc.returncode == 0, f"zipimport subprocess failed:\n{proc.stderr}\n{proc.stdout}"
+    assert proc.returncode == 0, f"ST4 zip load subprocess failed:\n{proc.stderr}\n{proc.stdout}"
     payload = json.loads(proc.stdout.strip())
-    assert payload == {"hunks": 1, "left": 2}
+    assert payload == {"hunks": 1, "left": 2, "core_blocked": True}

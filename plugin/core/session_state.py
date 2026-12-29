@@ -19,9 +19,9 @@ from typing import (
     Union,
 )
 
-from core.diff_engine.cancel import CancelToken
-from core.diff_engine.types import DiffOptions, DiffResult
-from core.ports import (
+from .diff_engine.cancel import CancelToken
+from .diff_engine.types import DiffOptions, DiffResult
+from .ports import (
     BufferSnapshot,
     CommitPlan,
     RendererPort,

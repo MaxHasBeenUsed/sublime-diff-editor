@@ -4,7 +4,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from core.diff_engine.types import DiffResult
+from .diff_engine.types import DiffResult
 
 _WRAP_HEIGHT_EPSILON_DIP = 0.5
 

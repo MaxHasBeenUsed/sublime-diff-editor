@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from core.diff_engine.types import DiffResult, Hunk, LineSpan, MovedBlock
-from core.folding import (
+from plugin.core.diff_engine.types import DiffResult, Hunk, LineSpan, MovedBlock
+from plugin.core.folding import (
     UnchangedFold,
     apply_incremental_reveal,
     format_fold_label,

@@ -5,10 +5,10 @@ from typing import List, Optional, Tuple
 
 import pytest
 
-from core.diff_engine.cancel import CancelToken
-from core.diff_engine.pipeline import compute_diff
-from core.diff_engine.types import DiffOptions, DiffResult, Hunk, LineSpan
-from core.session_state import (
+from plugin.core.diff_engine.cancel import CancelToken
+from plugin.core.diff_engine.pipeline import compute_diff
+from plugin.core.diff_engine.types import DiffOptions, DiffResult, Hunk, LineSpan
+from plugin.core.session_state import (
     SESSION_METADATA_KEY,
     SOURCE_KIND_BRIDGE_PROXY,
     SOURCE_KIND_FILE,

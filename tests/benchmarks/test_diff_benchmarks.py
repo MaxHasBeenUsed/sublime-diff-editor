@@ -5,7 +5,7 @@ from typing import Tuple
 
 import pytest
 
-from core.diff_engine import DiffOptions, compute_diff
+from plugin.core.diff_engine import DiffOptions, compute_diff
 
 
 def _generate_pair(line_count: int, seed: int = 42, edit_rate: float = 0.02) -> Tuple[str, str]:

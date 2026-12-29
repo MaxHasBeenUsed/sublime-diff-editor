@@ -154,8 +154,8 @@ def test_core_imports_only_python_38_stdlib_and_core() -> None:
     core_files = _all_py_files(CORE_DIR)
     assert core_files, "expected Python files under plugin/core/"
 
-    allowed: Set[str] = set(PY38_STDLIB) | {"core"}
-    forbidden = {"sublime", "sublime_plugin", "st4"}
+    allowed: Set[str] = set(PY38_STDLIB)
+    forbidden = {"sublime", "sublime_plugin", "st4", "core"}
     violations: List[str] = []
 
     for path in core_files:
@@ -170,7 +170,12 @@ def test_core_imports_only_python_38_stdlib_and_core() -> None:
                     )
                 continue
             top = _top_level_pkg(module)
-            if top in forbidden:
+            if top == "core":
+                violations.append(
+                    f"{rel}:{lineno}: absolute import '{module}' disallowed in core/ "
+                    "(use explicit relative imports for ST4 package-namespace loading)"
+                )
+            elif top in forbidden:
                 violations.append(f"{rel}:{lineno}: forbidden import '{module}' in core/")
             elif top not in allowed:
                 violations.append(f"{rel}:{lineno}: disallowed import '{module}' in core/")
@@ -186,7 +191,7 @@ def test_st4_and_entrypoint_import_boundaries() -> None:
         targets.append(entrypoint)
     assert targets, "expected Python files under plugin/st4/"
 
-    allowed: Set[str] = set(PY38_STDLIB) | {"core", "st4", "sublime", "sublime_plugin"}
+    allowed: Set[str] = set(PY38_STDLIB) | {"sublime", "sublime_plugin"}
     violations: List[str] = []
 
     for path in targets:
@@ -195,10 +200,23 @@ def test_st4_and_entrypoint_import_boundaries() -> None:
         for lineno, module, level in _collect_imports(tree):
             if level > 0:
                 if path == entrypoint:
-                    violations.append(f"{rel}:{lineno}: entrypoint must not use relative imports")
+                    if level != 1:
+                        violations.append(
+                            f"{rel}:{lineno}: entrypoint relative import must use level=1 "
+                            f"(got level={level})"
+                        )
+                elif level > 2:
+                    violations.append(
+                        f"{rel}:{lineno}: relative import escapes plugin/ (level={level})"
+                    )
                 continue
             top = _top_level_pkg(module)
-            if top not in allowed:
+            if top in {"core", "st4"}:
+                violations.append(
+                    f"{rel}:{lineno}: absolute import '{module}' disallowed "
+                    "(use explicit relative imports for ST4 package-namespace loading)"
+                )
+            elif top not in allowed:
                 violations.append(f"{rel}:{lineno}: disallowed import '{module}'")
 
     assert violations == [], "\n".join(violations)
