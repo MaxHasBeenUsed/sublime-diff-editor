@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Fixed
+
+- Prevent Sublime Text 4 crashes when closing a dedicated Diff Session window or single diff pane by tearing down closing diff windows in `on_pre_close_window`, deferring single-pane layout collapse and `close_window` commands via `sublime.set_timeout(..., 0)`, and guarding `PhantomSet.update([])` on view validity.
+- Intercept `close_window` commands on Diff Sessions with unsaved Bridge Proxy edits so users can cancel closing, and prompt with a non-cancellable Write Back dialog when closing via the OS window button.
+
 ## [0.2.0] - 2026-12-29
 
 ### Fixed

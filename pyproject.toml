@@ -1,6 +1,6 @@
 [project]
 name = "sublime-diff-editor"
-version = "0.2.0"
+version = "0.3.0"
 description = "Interactive side-by-side live-editable diff editor plugin for Sublime Text 4"
 readme = "README.md"
 license = { text = "MIT" }
