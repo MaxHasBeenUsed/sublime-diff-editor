@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Fixed
+
+- Convert all internal imports across `plugin/` to explicit relative imports and prefix `_RELOAD_ORDER` lookups with `__package__` so Sublime Text 4 loads and registers all commands, menus, tab context items, and Command Palette entries cleanly.
+- Add `is_visible()` gating across plugin commands so normal files only show applicable comparison entry points and diff-session, moved-block, and fold-expand actions appear only when relevant.
+- Accept `left` and `right` arguments in `SublimeDiffEditorCompareFilesCommand.is_visible`.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

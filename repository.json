@@ -12,6 +12,12 @@
       "releases": [
         {
           "sublime_text": ">=4000",
+          "version": "0.2.0",
+          "url": "https://github.com/MaxHasBeenUsed/sublime-diff-editor/releases/download/v0.2.0/SublimeDiffEditor.sublime-package",
+          "date": "2026-12-29 22:35:00"
+        },
+        {
+          "sublime_text": ">=4000",
           "version": "0.1.0",
           "url": "https://github.com/MaxHasBeenUsed/sublime-diff-editor/releases/download/v0.1.0/SublimeDiffEditor.sublime-package",
           "date": "2026-12-29 00:00:00"
